@@ -151,10 +151,17 @@ test.each(Array.from({ length: 10 }, (_, i) => i + 1))(
     expect(legal(g).some((m) => same(move, m))).toBe(true);
   },
 );
-import { challenges, createMatch, advance, defaults } from "../lib/play";
+import { npcSpell } from "../lib/orders";
+import {
+  legacyChallenges,
+  challenges,
+  createMatch,
+  advance,
+  defaults,
+} from "../lib/play";
 test.each(challenges.map((q, i) => ({ ...q, i })))("$title", (q) => {
   const m = createMatch(defaults, [], q.i);
-  const move = legal(m.base).find((m) => m.ability === q.a && m.to === q.to)!;
+  const move = legal(m.base).find((m) => m.from === q.from && m.to === q.to)!;
   expect(move).toBeDefined();
   expect(advance(m, move).result?.winner).toBe(0);
 });
@@ -162,13 +169,11 @@ import { puzzleReward, rewards } from "../lib/play";
 test("課題報酬のサーバー検証", () => {
   for (const [i, q] of challenges.entries()) {
     const solution = legal(q.base).find(
-      (m) => m.ability === q.a && m.to === q.to,
+      (m) => m.from === q.from && m.to === q.to,
     )!;
     expect(puzzleReward(i, solution)).toBe(rewards[i]);
     expect(puzzleReward(i, { ...solution, id: 100 })).toBeUndefined();
-    expect(
-      puzzleReward(i, { ...solution, ability: undefined }),
-    ).toBeUndefined();
+    expect(puzzleReward(i, { ...solution, ability: q.a })).toBeUndefined();
   }
 });
 test("交換による二歩・行き所のない駒は禁止", () => {
@@ -210,8 +215,8 @@ test("入玉宣言の点数", () => {
   expect(declare(g)?.winner).toBe(0);
 });
 test("NPCが神力を使って飛車を取る", () => {
-  const g = challenges[0].base;
-  const { move } = think({ g, history: [entry(g)], level: 2, style: 2 });
+  const g = legacyChallenges[0].base;
+  const { move } = think({ g, history: [entry(g)], level: 4, style: 2 });
   expect(move.ability).toBe(0);
 });
 test("成駒からの能力発動・玉の直接捕獲を拒否", () => {
@@ -234,7 +239,13 @@ test.each(npcs)("棋士 $name のデッキと戦術", (npc) => {
   const special = base.b.flatMap((p) =>
     p?.s === 0 && p.a !== undefined ? [p.a] : [],
   );
-  expect(special.sort()).toEqual([...npc.deck].sort());
+  expect(special).toEqual([]);
+  expect(base.spells?.[0]).toBe(npcSpell[npc.id]);
+  base.energy[0] = 10;
+  for (const id of [54, 72, 73, 74, 75, 64, 70]) {
+    base.h[1].push({ ...base.b[id]!, s: 1, paid: true });
+    base.b[id] = null;
+  }
   const { move } = think({
     g: base,
     level: npc.level,
@@ -242,5 +253,6 @@ test.each(npcs)("棋士 $name のデッキと戦術", (npc) => {
     style: npc.style,
     ms: 50,
   });
+  expect(move.order).toBe(npcSpell[npc.id]);
   expect(legal(base).some((m) => same(m, move))).toBe(true);
 });

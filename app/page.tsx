@@ -47,6 +47,8 @@ import {
 } from "../lib/data";
 import { playable } from "../lib/local";
 import { Help } from "./guide";
+import { SpellPick } from "./spells";
+import { matchVersion, selectedSpell } from "../lib/orders";
 import { Setup } from "./setup";
 import { Collection } from "./collection";
 import { Battle } from "./battle";
@@ -96,6 +98,7 @@ export default function Game() {
     puzzle?: number;
     story?: number;
   }>();
+  const [quick, chooseQuick] = useState(false);
   const [warning, report] = useState("");
   const [recordSaved, recordStatus] = useState(true);
   const [rewardStatus, rewardMessage] = useState("");
@@ -121,6 +124,11 @@ export default function Game() {
   function resumeMatch(r: Match) {
     open("");
     watch(false);
+    if (r.version !== matchVersion && r.base.magic) {
+      watch(true);
+      setMatch(r);
+      return;
+    }
     const expired = timeout(r);
     if (expired) change(expired);
     else setMatch(r);
@@ -333,6 +341,7 @@ export default function Game() {
               level,
               hints: false,
               undo: false,
+              spell: selectedSpell(c.spell, false),
               deck: c.deck,
             }
           : c;
@@ -381,7 +390,7 @@ export default function Game() {
           exit={() => {
             online.leave();
             setMatch(undefined);
-            if (review) route(menu[3]);
+            if (review && match.result) route(menu[3]);
             watch(false);
           }}
           rematch={() => {
@@ -458,7 +467,9 @@ export default function Game() {
                 </h1>
                 <p>
                   {record
-                    ? record.moves.length + "手目から再開"
+                    ? record.version !== matchVersion && record.base.magic
+                      ? "旧ルール・再生のみ"
+                      : record.moves.length + "手目から再開"
                     : "Lv.1 ・ ヒントあり ・ 神力＋3"}
                 </p>
                 <button
@@ -466,17 +477,14 @@ export default function Game() {
                   disabled={!ready}
                   onClick={() => {
                     if (record) return resumeMatch(record);
-                    watch(false);
-                    change(
-                      createMatch(
-                        { ...config, level: 1, bonus: 3, fx: c.fx },
-                        starter,
-                      ),
-                    );
-                    play(prefs.volume);
+                    chooseQuick(true);
                   }}
                 >
-                  {record ? "対局再開" : "リンと練習"}
+                  {record
+                    ? record.version !== matchVersion && record.base.magic
+                      ? "旧局を見る"
+                      : "対局再開"
+                    : "リンと練習"}
                   <ChevronRight />
                 </button>
                 <button className="choose" onClick={() => route("NPC対戦")}>
@@ -518,7 +526,7 @@ export default function Game() {
                 <img src="/cast/fox.webp" alt="" />
                 <div>
                   <h2>逆転チャレンジ</h2>
-                  <span>神駒でひらめく全35問</span>
+                  <span>駒の動きで全35問</span>
                 </div>
                 <Flame />
               </button>
@@ -547,6 +555,38 @@ export default function Game() {
           </footer>
         </div>
       )}
+      {quick && (
+        <Sheet title="神術を１つえらぼう" close={() => chooseQuick(false)}>
+          <SpellPick
+            npc={rin.id}
+            value={c.spell}
+            set={(spell) => adjust({ config: { ...c, spell } })}
+          />
+          <button
+            className="primary"
+            onClick={() => {
+              chooseQuick(false);
+              if (resume) return resumeMatch(resume);
+              watch(false);
+              change(
+                createMatch(
+                  {
+                    ...config,
+                    level: 1,
+                    bonus: 3,
+                    fx: c.fx,
+                    spell: selectedSpell(c.spell, false),
+                  },
+                  starter,
+                ),
+              );
+              play(prefs.volume);
+            }}
+          >
+            リンとスタート！
+          </button>
+        </Sheet>
+      )}
       {panel && (
         <Sheet
           title={heading[panel] ?? panel}
@@ -559,7 +599,11 @@ export default function Game() {
             <>
               {record && (
                 <Row
-                  title="中断した対局を再開"
+                  title={
+                    record.version !== matchVersion && record.base.magic
+                      ? "旧ルールの対局を見る"
+                      : "中断した対局を再開"
+                  }
                   sub={
                     record.moves.length +
                     "手目 ・ " +
@@ -617,6 +661,11 @@ export default function Game() {
                   </em>
                   <p>攻略の鍵　{chapters[chapter][3]}</p>
                 </div>
+                <SpellPick
+                  npc={chapter}
+                  value={c.spell}
+                  set={(spell) => adjust({ config: { ...c, spell } })}
+                />
                 <Pick
                   title="難易度"
                   options={levels.map((x, i) => "Lv." + (i + 1) + " " + x)}
@@ -635,10 +684,10 @@ export default function Game() {
           {panel === titles[2] && (
             <>
               <h3>
-                特殊能力の練習場　{cleared} / {challenges.length}
+                駒の動きの練習　{cleared} / {challenges.length}
               </h3>
               <p>
-                神力を使い、1手で課題を達成しよう。
+                普通の将棋の動きで、相手の駒を取ろう。
                 {user
                   ? "報酬のある問題では初回正解で右の駒を獲得。"
                   : "ゲスト練習は報酬なし。"}
@@ -701,7 +750,7 @@ export default function Game() {
                         ? "課題 " + (r.puzzle + 1)
                         : npcs[r.config.npc].name + " Lv." + r.config.level) +
                     "　" +
-                    (r.base.magic ? "神駒" : "通常")
+                    (r.base.magic ? "神術" : "通常")
                   }
                   side={
                     r.result?.winner === null
@@ -788,7 +837,7 @@ export default function Game() {
                 action={() => open("プロフィール")}
               />
               <p>ショップ ・ 準備中</p>
-              <small>しんこま！ 神駒大戦　Ver. 0.4.0</small>
+              <small>しんこま！ 神駒大戦　ルール 2.0</small>
             </>
           )}
           {panel === "プロフィール" && (
@@ -797,8 +846,8 @@ export default function Game() {
                 <img src="/cast/fox.webp" alt="" />
                 <h3>見習い棋士 ・ {user ? "登録済み" : "ゲスト"}</h3>
                 <p>
-                  対局　{battles.length}局 / {wins}勝（課題を除く）　神駒{" "}
-                  {profile.pieces.length}種
+                  対局　{battles.length}局 / {wins}
+                  勝（課題を除く）　コレクション {profile.pieces.length}種
                 </p>
               </div>
               <Login user={user} sync={sync} />
@@ -839,7 +888,7 @@ export default function Game() {
         </Sheet>
       )}
       {guide && (
-        <Sheet title="はじめての神駒" close={done}>
+        <Sheet title="はじめてのしんこま" close={done}>
           <Help
             done={done}
             practice={

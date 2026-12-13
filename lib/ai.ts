@@ -225,7 +225,22 @@ export function think({ g, level, style, history, ms, nodes }: RequestAI) {
       table.set(cacheKey, best);
     return best;
   }
-  const list = legal(g)
+  const options = legal(g);
+  // Use the equipped spell at its first legal opportunity. Never skip a check evasion.
+  const spell = g.spells && options.find((m) => m.order !== undefined);
+  if (spell) {
+    // Prefer a forced win to spending a turn on a spell.
+    for (const move of options) {
+      if (count >= cap || performance.now() >= deadline) break;
+      if (move.order !== undefined) continue;
+      const after = apply(g, move);
+      count++;
+      if (check(after) && !legal(after).length)
+        return { move, count, depth: 1 };
+    }
+    return { move: spell, count, depth: 1 };
+  }
+  const list = options
     .filter((m) => m.order !== 0 && m.order !== 1)
     .sort((a, b) => order(g, b) - order(g, a));
   let move = list[0];

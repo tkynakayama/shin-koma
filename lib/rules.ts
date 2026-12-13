@@ -1,4 +1,4 @@
-import { orders, cast, locked, unavailable } from "./orders";
+import { catalog, matchVersion, cast, locked, unavailable } from "./orders";
 import { skills, types, deckError, version } from "./data";
 export type Side = 0 | 1;
 export type Piece = {
@@ -7,6 +7,7 @@ export type Piece = {
   s: Side;
   p?: boolean;
   a?: number;
+  skin?: number;
   spent?: boolean;
   paid?: boolean;
 };
@@ -17,6 +18,7 @@ export type State = {
   energy: number[];
   magic: boolean;
   shield?: number;
+  spells?: number[];
   used?: boolean[];
   timed?: boolean;
   seal?: number;
@@ -153,6 +155,12 @@ export function check(g: State, s = g.turn) {
   );
 }
 export function apply(g: State, m: Move): State {
+  if (
+    g.rule === matchVersion &&
+    (m.ability !== undefined ||
+      (m.order !== undefined && (!g.spells || check(g))))
+  )
+    throw Error("使用できない能力です");
   if (m.order !== undefined) return cast(g, m.order);
   const s = g.turn,
     t = other(s),
@@ -186,6 +194,7 @@ export function apply(g: State, m: Move): State {
     energy,
     magic: g.magic,
     used: g.used,
+    spells: g.spells,
     timed: g.timed,
     rule: g.rule,
     shield: a === 9 ? p.id : undefined,
@@ -268,6 +277,7 @@ export function legal(g: State, onlyBoard = false): Move[] {
     rays(dirs[k], [1, 5, 6].includes(k) ? 8 : 1);
     if (p.p && (k === 5 || k === 6)) rays(k === 5 ? straight : diag);
     if (
+      g.rule === matchVersion ||
       !g.magic ||
       g.seal === 6 ||
       p.p ||
@@ -467,7 +477,7 @@ export function legal(g: State, onlyBoard = false): Move[] {
     !g.used[s] &&
     !check(g)
   ) {
-    orders.forEach((_, order) => {
+    catalog(g).forEach((_, order) => {
       if (!unavailable(g, order)) out.push({ order, id: -2, from: -2, to: -2 });
     });
   }
@@ -512,7 +522,8 @@ export function key(g: State) {
     "|" +
     (g.seal ?? "") +
     "|" +
-    Number(!!g.timed)
+    Number(!!g.timed) +
+    (g.spells ? "|" + g.spells.join(",") : "")
   );
 }
 export const entry = (g: State) => ({ key: key(g), check: check(g) });
@@ -553,7 +564,7 @@ export function declare(g: State): Result | undefined {
 }
 export function notation(g: State, m: Move) {
   if (m.order !== undefined)
-    return (g.turn ? "△" : "▲") + "神術・" + orders[m.order].name;
+    return (g.turn ? "△" : "▲") + "神術・" + catalog(g)[m.order].name;
   const p = m.from < 0 ? g.h[g.turn].find((p) => p.id === m.id)! : g.b[m.from]!;
   return (
     (g.turn ? "△" : "▲") +

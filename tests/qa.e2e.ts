@@ -19,7 +19,7 @@ test("旧棋譜が読み取り専用で、中断局の意図しない上書き�
   await open(p);
   await play(p);
   await p.locator('[data-i="58"]').tap();
-  await expect(p.locator(".guide")).toContainText("神力があと1必要");
+  await expect(p.locator(".guide")).toContainText("丸印");
   await p.getByText("投了", { exact: true }).tap();
   await p.getByText("投了する").tap();
   await p.getByText("再戦").tap();
@@ -33,7 +33,7 @@ test("旧棋譜が読み取り専用で、中断局の意図しない上書き�
   expect((await key(p, "active")).id).toBe(active.id);
   await open(p);
   await p.getByText("逆転チャレンジ", { exact: true }).tap();
-  await p.getByText(/歩で飛車を奪え/).tap();
+  await p.getByText(/歩で飛車を取ろう/).tap();
   await expect(p.getByText("中断局を置き換えますか？")).toBeVisible();
   await p.getByText("中断局を再開", { exact: true }).tap();
   await expect(p.locator(".board .piece")).toHaveCount(40);
@@ -71,11 +71,11 @@ test("第18問を図鑑から開始し、正解、再生、終局の手数表示
   await p.getByText("検索条件をクリア").tap();
   await search.fill(" 転移 ");
   await p.locator(".cards button").tap();
-  await p.getByText("この能力を試す").tap();
-  await expect(p.locator(".matchhead")).toContainText("星を渡る飛車");
+  await p.getByText("この駒の動きを練習").tap();
+  await expect(p.locator(".matchhead")).toContainText("飛で金を取ろう");
   await p.getByText("ヒント", { exact: true }).tap();
   await p.locator(".hint").tap();
-  await p.getByText(/神力 −5/).tap();
+
   await expect(p.locator(".summary")).toContainText("課題達成");
   await p.getByText("ホームへ").tap();
   await p.locator("nav button").nth(3).tap();

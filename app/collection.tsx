@@ -5,60 +5,13 @@ import { challenges } from "../lib/play";
 import type { Prefs } from "../lib/settings";
 import type { Account } from "../lib/client";
 import { Sheet, Tabs, Pick } from "./ui";
-import { initial, legal } from "../lib/rules";
+
 export function Tile({ id }: { id: number }) {
   const d = skills[id];
   return (
     <span className="token" style={{ color: d.color }}>
       {types[d.kind]}
     </span>
-  );
-}
-export function Example({ id }: { id: number }) {
-  const g = initial([[id], []], [10, 2]);
-  g.b.fill(null);
-  g.b[80] = { s: 0, k: 7, id: 80 };
-  g.b[0] = { s: 1, k: 7, id: 0 };
-  g.b[40] = { s: 0, id: 40, k: skills[id].kind, a: id };
-  if (id === 24) {
-    g.b[49] = g.b[40];
-    g.b[40] = null;
-  }
-  const ally = [3, 10, 13, 15].includes(id);
-  const spots =
-    id === 0
-      ? [30, 32]
-      : id === 8
-        ? [39, 41]
-        : id === 13
-          ? [30, 32, 48, 50]
-          : id === 10
-            ? [30, 31, 32, 39, 41, 48, 49, 50]
-            : id === 15
-              ? [31, 39, 41, 49]
-              : id === 3
-                ? [31]
-                : [];
-  for (const i of spots) g.b[i] = { k: 3, s: ally ? 0 : 1, id: i };
-  const tos = legal(g)
-    .filter((m) => m.ability === id)
-    .map((m) => m.to);
-  return (
-    <div className="example">
-      {g.b.map((p, i) => (
-        <span key={i} className={tos.includes(i) ? "gold" : ""}>
-          {i === (id === 24 ? 49 : 40)
-            ? types[skills[id].kind]
-            : spots.includes(i)
-              ? ally
-                ? "友"
-                : "敵"
-              : tos.includes(i)
-                ? "◆"
-                : ""}
-        </span>
-      ))}
-    </div>
   );
 }
 export function Collection({
@@ -94,7 +47,7 @@ export function Collection({
   }
   const visible = skills.filter(
     (x) =>
-      (x.name + x.desc + x.element + x.rarity + (prefs.names[x.id] || ""))
+      (x.name + x.element + x.rarity + (prefs.names[x.id] || ""))
         .normalize("NFKC")
         .toLowerCase()
         .includes(query.normalize("NFKC").trim().toLowerCase()) &&
@@ -158,9 +111,7 @@ export function Collection({
               ))}
             </select>
           </label>
-          <p>
-            タップで追加・解除。自動保存されます。未所持の駒を含む編成は練習専用です。
-          </p>
+          <p>駒に色をつけよう！ 見た目だけが変わり、動きは同じです。</p>
           {previous && (
             <button
               className="secondary"
@@ -179,14 +130,14 @@ export function Collection({
           <h3>
             所持　{owned.length} / {skills.length}
           </h3>
-          <em>神駒図鑑</em>
+          <em>駒のデザイン</em>
         </div>
       )}
       <div className="query">
         <Search size={17} />
         <input
           aria-label="神駒を検索"
-          placeholder="駒名・愛称・属性・能力で検索"
+          placeholder="駒名・愛称・属性で検索"
           value={query}
           onChange={(e) => search(e.target.value)}
         />
@@ -263,7 +214,7 @@ export function Collection({
               {prefs.names[x.id]?.trim() && <small>{prefs.names[x.id]}</small>}
               <small>
                 {has(x.id) ? "所持" : "お試し"} ・ 費用{x.cost} <br />
-                神力 {x.power}
+                {types[x.kind]}の飾り
               </small>
             </button>
           ))}
@@ -273,27 +224,17 @@ export function Collection({
           <div className="center">
             <Tile id={detail} />
             <h3>
-              {d.rarity} ・ {d.element} ・ 神力 {d.power}
+              {d.rarity} ・ {d.element} ・ {types[d.kind]}の飾り
             </h3>
-            <p>{d.desc}。1局1回。</p>
-            <Example id={detail} />
-            <small>金枠が発動先。成るか取られると能力を失います。</small>
+            <p>デッキで選ぶと駒の色が変わります。動きは通常将棋と同じです。</p>
           </div>
-          <p>
-            対策　
-            {[3, 13, 15].includes(d.id)
-              ? "跳躍の起点になる味方駒を先に崩そう。"
-              : d.id === 9
-                ? "捕獲できない間に他の駒を攻めよう。"
-                : "相手の神力が " + d.power + " に届く前に射程を外そう。"}
-          </p>
           <button
             className="primary"
             onClick={() =>
               trySkill(challenges.findIndex((x) => x.a === detail))
             }
           >
-            この能力を試す
+            この駒の動きを練習
           </button>
           <button
             className="secondary"

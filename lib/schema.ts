@@ -21,6 +21,7 @@ export const settings = z.object({
     z.string().max(16),
   ),
   config: z.object({
+    spell: number.min(0).max(9).default(4),
     npc: number.min(0).max(npcs.length - 1),
     level: number.min(1).max(10),
     magic: bool,

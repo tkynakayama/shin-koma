@@ -1,4 +1,4 @@
-const name = "shinkoma-v5";
+const name = "shinkoma-v6";
 self.addEventListener("install", (e) =>
   e.waitUntil(
     caches

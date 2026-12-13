@@ -1,11 +1,5 @@
 import { useState } from "react";
-import {
-  ArrowUp,
-  ArrowUpRight,
-  ChevronRight,
-  Hand,
-  RotateCcw,
-} from "lucide-react";
+import { ArrowUp, ChevronRight, Hand, RotateCcw } from "lucide-react";
 import { portrait, rin, yu } from "../lib/data";
 import { Tabs } from "./ui";
 
@@ -50,71 +44,73 @@ function Atlas() {
     </details>
   );
 }
-function Demo({ magic }: { magic: boolean }) {
+function Demo() {
   const [step, set] = useState(0);
-  const dest = magic ? 5 : 4;
-  const Arrow = magic ? ArrowUpRight : ArrowUp;
   return (
     <>
-      {magic && (
-        <div className="power">反逆の歩兵　✦ 神力 {step === 2 ? "0" : "3"}</div>
-      )}
       <div className="trygrid">
         {Array.from({ length: 9 }, (_, i) => {
-          const origin = i === 7,
-            goal = i === dest,
-            target = goal && step === 1;
-          if (!origin && !goal) return <span key={i} />;
-          const pawn = step === 2 ? goal : origin;
+          if (i !== 4 && i !== 7) return <span key={i} />;
+          const goal = i === 4;
           return (
             <button
               key={i}
-              className={target ? "lit" : ""}
-              disabled={goal && !target}
+              disabled={goal && step !== 1}
+              className={goal && step === 1 ? "lit" : ""}
               aria-label={
-                origin
-                  ? step === 2
-                    ? "もう一度"
-                    : "歩を選ぶ"
-                  : magic
-                    ? "斜めの銀を取る"
-                    : "一歩前へ"
+                goal ? "一歩前へ" : step === 2 ? "もう一度" : "歩を選ぶ"
               }
-              onClick={() => set(goal ? 2 : step === 0 ? 1 : 0)}
+              onClick={() => set(goal ? 2 : step ? 0 : 1)}
             >
-              {pawn ? (
-                <b className={magic ? "token rare" : "token"}>歩</b>
+              {goal === (step === 2) ? (
+                <b className="token">歩</b>
               ) : goal ? (
-                magic ? (
-                  <b className="token foe">銀</b>
-                ) : target ? (
-                  <i>●</i>
-                ) : null
+                step === 1 ? (
+                  "●"
+                ) : (
+                  ""
+                )
               ) : (
                 <RotateCcw />
               )}
-              {target && magic && <i>✦</i>}
-              {origin && step === 0 && <Hand className="finger" aria-hidden />}
-              {origin && step === 1 && (
-                <Arrow className={magic ? "diagonal" : "ahead"} aria-hidden />
-              )}
+              {!goal && step === 0 && <Hand className="finger" />}
+              {!goal && step === 1 && <ArrowUp className="ahead" />}
             </button>
           );
         })}
       </div>
       <div className="tryhint" role="status">
-        {step === 0
-          ? magic
-            ? "光る歩をタップ！"
-            : "歩をタップ！"
-          : step === 1
-            ? magic
-              ? "✦ の銀をタップ！"
-              : "● をタップ！"
-            : magic
-              ? "成功！ 銀を取ったよ！"
-              : "成功！ １歩進んだよ！"}
+        {["歩をタップ！", "● をタップ！", "成功！ １歩進んだよ！"][step]}
       </div>
+    </>
+  );
+}
+function TrySpell() {
+  const [used, useSpell] = useState(false);
+  return (
+    <>
+      <div className="power">相手の神力　✦ {used ? 0 : 4}</div>
+      <button className="practiceLink" onClick={() => useSpell(!used)}>
+        {used ? "もう一度" : "月蝕を発動！ ✦2"}
+      </button>
+      <div className="tryhint" role="status">
+        {used ? "相手の神力 −4！" : "自分の神力２を使うよ"}
+      </div>
+      <p>
+        対局前に１人１つ選び、自分の番に「神術」から発動。１局１回、１手を使うよ。王手中は使えません。
+      </p>
+      <details>
+        <summary>神力のため方</summary>
+        <p>味方の駒が初めて取られた時に回復！ 上限10。</p>
+        <div className="gains">
+          {["歩", "香・桂", "銀・金", "角", "飛"].map((x, i) => (
+            <span key={x}>
+              {x}
+              <b>＋{i + 1}</b>
+            </span>
+          ))}
+        </div>
+      </details>
     </>
   );
 }
@@ -129,7 +125,7 @@ const terms = [
   ],
   [
     "二歩・打ち歩詰め",
-    "同じ縦の列に自分の成っていない歩を２枚置けません。神駒の斜め取りも同じ。歩を打ってすぐ詰ませるのも禁止です。",
+    "同じ縦の列に自分の成っていない歩を２枚置けません。歩を打ってすぐ詰ませるのも禁止です。",
   ],
   [
     "成り",
@@ -158,7 +154,7 @@ export function Help({
       <Tabs
         value={part}
         set={tab}
-        options={["基本", "神駒", "編成", "ルール"]}
+        options={["基本", "神術", "飾り", "ルール"]}
       />
       <div className="mentor">
         <img src={portrait(guide.id, part >= 2)} alt={guide.name} />
@@ -166,45 +162,26 @@ export function Help({
           {
             [
               "歩は前に１マス！",
-              "この歩は、ななめに取れる！",
-              "神駒は５枚まで！",
+              "神術を１つ選ぼう！",
+              "好きな色で飾ろう！",
               "知りたい言葉を選ぼう！",
             ][part]
           }
         </div>
       </div>
       <div key={part} className="trycard">
-        {part < 2 ? (
+        {part === 0 ? (
           <>
-            <Demo magic={part === 1} />
-            {part === 0 ? (
-              <Atlas />
-            ) : (
-              <>
-                <details>
-                  <summary>神力のため方</summary>
-                  <p>味方の駒を取られると回復！</p>
-                  <div className="gains">
-                    {["歩", "香・桂", "銀・金", "角", "飛"].map((p, i) => (
-                      <span key={p}>
-                        {p}
-                        <b>＋{i + 1}</b>
-                      </span>
-                    ))}
-                  </div>
-                  <p>開始時２、最大10。同じ駒からは１局に１度だけ。</p>
-                  <p>
-                    能力は各駒１回、１手を使います。成ると使えず、取られると普通の駒に。玉は直接取れません。
-                  </p>
-                </details>
-                {practice && (
-                  <button className="practiceLink" onClick={practice}>
-                    反逆の歩兵を試す <ChevronRight size={16} />
-                  </button>
-                )}
-              </>
+            <Demo />
+            <Atlas />
+            {practice && (
+              <button className="practiceLink" onClick={practice}>
+                歩の練習へ
+              </button>
             )}
           </>
+        ) : part === 1 ? (
+          <TrySpell />
         ) : part === 2 ? (
           <>
             <div className="deckpic" aria-label="編成例">
@@ -223,10 +200,10 @@ export function Help({
               </span>
             </div>
             <details>
-              <summary>どの駒を選ぶ？</summary>
+              <summary>デッキって？</summary>
               <p>
-                迷ったら「初心者型」！
-                同じ種類の駒の位置に順番に入ります。歩は中央から。取られてもコレクションには残ります。
+                見た目だけ変わるよ。動きは普通の将棋と同じ！
+                「相手をえらぶ」で使える飾りのセット。最大５枚まで。
               </p>
             </details>
           </>

@@ -9,6 +9,7 @@ import {
   rewind,
   replay,
   rewards,
+  legacyChallenges,
   challenges,
   puzzleReward,
 } from "../lib/play";
@@ -34,21 +35,20 @@ test.each(challenges.map((q, i) => ({ ...q, i })))(
     const g = q.base;
     expect(check(g, 1)).toBe(false);
     const moves = legal(g);
-    const solutions = moves.filter((m) => m.ability === q.a && m.to === q.to);
+    const solutions = moves.filter((m) => m.from === q.from && m.to === q.to);
     expect(solutions).toHaveLength(1);
     const after = apply(g, solutions[0]);
     expect(check(after, 0)).toBe(false);
-    expect(after.energy[0]).toBe(0);
-    if ([1, 10, 11, 12, 14].includes(q.i)) expect(check(g)).toBe(true);
-    if ([9, 15, 16, 17].includes(q.i)) expect(check(after)).toBe(true);
-    if (q.i === 12) expect(after.shield).toBe(q.from);
-    if (q.i === 13) expect(after.b[40]?.k).toBe(6);
+    expect(after.h[0][0].id).toBe(q.to);
+    expect(
+      moves.every((m) => m.ability === undefined && m.order === undefined),
+    ).toBe(true);
     for (const m of moves)
       if (!same(m, solutions[0])) expect(puzzleReward(q.i, m)).toBeUndefined();
   },
 );
 test("反逆の歩兵の二歩・旧ルール互換・と金は除外", () => {
-  const g = structuredClone(challenges[0].base);
+  const g = structuredClone(legacyChallenges[0].base);
   g.b[48] = { id: 48, k: 0, s: 0 };
   const has = () => legal(g).some((x) => x.ability === 0 && x.to === 30);
   expect(has()).toBe(false);

@@ -21,15 +21,9 @@ import {
   defaults,
   remaining,
 } from "../../../lib/play";
-import { starter, version } from "../../../lib/data";
-import {
-  declare,
-  initial,
-  other,
-  legal,
-  same,
-  type Side,
-} from "../../../lib/rules";
+import { matchVersion as version } from "../../../lib/orders";
+import { starter } from "../../../lib/data";
+import { declare, other, legal, same, type Side } from "../../../lib/rules";
 export const runtime = "nodejs";
 import {
   number,
@@ -260,8 +254,7 @@ export async function POST(req: Request) {
         const base = game.base;
         if (base.magic !== a.magic)
           return failure("ルームと同じルールを選んでください。");
-        const rival = initial(base.magic ? [[], a.deck] : undefined);
-        base.b = base.b.map((p, i) => (p?.s === 1 ? rival.b[i] : p));
+
         r.guest = id;
         r.queue = null;
         r.game.stamp = Date.now();
@@ -279,7 +272,7 @@ export async function POST(req: Request) {
         },
         a.deck,
       );
-      game.base.b = initial(a.magic ? [a.deck, []] : undefined).b;
+
       game.online = true;
       game.ranked = a.mode === 2;
       const room = {
@@ -307,7 +300,12 @@ export async function POST(req: Request) {
         : conflict();
     const seat: Side = r.host === id ? 0 : 1,
       g = r.game;
-    if (g.version !== version && g.version !== "1.0" && g.version !== "1.1")
+    if (
+      g.version !== version &&
+      g.version !== "1.2" &&
+      g.version !== "1.0" &&
+      g.version !== "1.1"
+    )
       return failure("対局バージョンが異なります。", 409);
     const turn = (g.moves.length % 2) as Side,
       now = Date.now();

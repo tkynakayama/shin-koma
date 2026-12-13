@@ -1,3 +1,4 @@
+import { SpellPick } from "./spells";
 import { useRef } from "react";
 import { type Config, defaults } from "../lib/play";
 import {
@@ -43,7 +44,7 @@ export function Setup({
       <Tabs
         value={+!c.magic}
         set={(v) => change({ magic: !v })}
-        options={["神駒バトル", "通常将棋"]}
+        options={["神術バトル", "通常将棋"]}
       />
       <div className="between">
         <h3>対戦相手</h3>
@@ -92,6 +93,14 @@ export function Setup({
           {npcs[c.npc].level}
         </small>
       </p>
+      {c.magic && (
+        <SpellPick
+          npc={c.npc}
+          time={c.time}
+          value={c.spell}
+          set={(spell) => change({ spell })}
+        />
+      )}
       <div className="between">
         <h3>難易度</h3>
         <em>
@@ -161,12 +170,12 @@ export function Setup({
       </div>
       {c.magic && (
         <Pick
-          title="使用デッキ"
+          title="駒の見た目"
           options={[
             "デッキ 1",
             "デッキ 2",
             "デッキ 3",
-            ...presets.map((s) => "お試し・" + s),
+            ...presets.map((s) => "見本・" + s),
           ]}
           value={c.deck}
           set={(v) => change({ deck: v })}
@@ -180,14 +189,6 @@ export function Setup({
           value={c.style + 1}
           set={(v) => change({ style: v - 1 })}
         />
-        {c.magic && (
-          <Pick
-            title="NPCのデッキ"
-            options={["棋士の専用デッキ", ...presets]}
-            value={c.enemy + 1}
-            set={(v) => change({ enemy: v - 1 })}
-          />
-        )}
         <Pick
           title="NPC駒落ち"
           options={["なし", "角落ち", "飛車落ち", "二枚落ち"]}

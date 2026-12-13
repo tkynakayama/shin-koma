@@ -1,4 +1,4 @@
-import { orders } from "./orders";
+import { orders, matchVersion, npcSpell, selectedSpell } from "./orders";
 import {
   initial,
   same,
@@ -7,13 +7,15 @@ import {
   end,
   entry,
   coord,
+  check,
   type Move,
   type Result,
   type State,
   type Side,
 } from "./rules";
-import { starter, decks, npcs, rin, skills, version } from "./data";
+import { starter, rin, skills, types } from "./data";
 export const defaults = {
+  spell: 4,
   npc: rin.id,
   level: 2,
   magic: true,
@@ -45,7 +47,7 @@ export type Match = {
   ranked?: boolean;
   clockHistory?: number[][];
 };
-export const challenges = (
+export const legacyChallenges = (
   [
     [0, 40, 30, 30, "歩で飛車を奪え", "斜め前の飛車を取ろう。"],
     [7, 49, 58, 54, "銀狼の守り", "横からの飛車の王手を銀で遮ろう。"],
@@ -227,9 +229,94 @@ export const challenges = (
     hint: coord(from) + "の" + skills[a].name + " → " + coord(to),
   };
 });
+// Keep the original reward indices. Each new exercise uses a standard capture.
+const routes = [
+  [
+    [40, 31],
+    [48, 39],
+    [41, 32],
+    [57, 48],
+    [43, 34],
+  ],
+  [
+    [58, 31],
+    [51, 33],
+    [64, 28],
+    [43, 34],
+    [74, 29],
+  ],
+  [
+    [58, 39],
+    [51, 32],
+    [46, 29],
+    [59, 42],
+    [53, 34],
+  ],
+  [
+    [40, 30],
+    [48, 40],
+    [40, 31],
+    [58, 66],
+    [43, 53],
+  ],
+  [
+    [40, 41],
+    [57, 48],
+    [50, 40],
+    [33, 42],
+    [43, 42],
+  ],
+  [
+    [40, 30],
+    [58, 34],
+    [56, 36],
+    [31, 61],
+    [49, 73],
+  ],
+  [
+    [40, 43],
+    [58, 31],
+    [56, 62],
+    [33, 69],
+    [43, 37],
+  ],
+];
+export const challenges = legacyChallenges.map(({ a }, index) => {
+  const k = skills[a].kind,
+    j = legacyChallenges
+      .slice(0, index)
+      .filter((q) => skills[q.a].kind === k).length;
+  const [from, to] = routes[k][j];
+  const base = initial();
+  base.rule = matchVersion;
+  const enemy = [6, 5, 4, 3, 2][j];
+  base.b.fill(null);
+  base.b[from] = { id: from, k, s: 0 };
+  base.b[to] = { id: to, k: enemy, s: 1 };
+  base.b[80] = { id: 80, k: 7, s: 0 };
+  for (const square of [0, 8, 4, 2, 6]) {
+    base.b[square] = { id: square, k: 7, s: 1 };
+    if (!check(base, 1)) break;
+    base.b[square] = null;
+  }
+  const title =
+    types[k] +
+    "で" +
+    ["歩", "香車", "桂馬", "銀", "金", "角", "飛車"][enemy] +
+    "を取ろう";
+  return {
+    a,
+    from,
+    to,
+    base,
+    title,
+    goal: title + "！",
+    hint: coord(from) + "の" + types[k] + " → " + coord(to),
+  };
+});
 export function createMatch(
   c: Config,
-  deck = starter,
+  _deck = starter,
   puzzle?: number,
   story?: number,
 ): Match {
@@ -240,24 +327,31 @@ export function createMatch(
         ? Math.floor(Math.random() * 2)
         : c.first
   ) as Side;
-  const ds = [deck, c.enemy === -1 ? npcs[c.npc].deck : decks[c.enemy]],
-    power = [2 + Math.max(c.bonus, 0), 2 + Math.max(-c.bonus, 0)];
+  const power = [2 + Math.max(c.bonus, 0), 2 + Math.max(-c.bonus, 0)];
   const base =
     puzzle !== undefined
       ? challenges[puzzle].base
       : initial(
-          c.magic ? (player ? ds.reverse() : ds) : undefined,
+          c.magic ? (player ? [[], _deck] : [_deck, []]) : undefined,
           player ? power.reverse() : power,
           c.handicap,
           player ? 0 : 1,
         );
+  base.rule = matchVersion;
   if (base.magic && puzzle === undefined) {
+    for (const p of base.b)
+      if (p?.a !== undefined) {
+        p.skin = p.a;
+        delete p.a;
+      }
+    const ids = [selectedSpell(c.spell, !!c.time), npcSpell[c.npc]];
+    base.spells = player ? ids.reverse() : ids;
     base.used = [false, false];
     base.timed = !!c.time;
   }
   return {
     id: crypto.randomUUID(),
-    version,
+    version: matchVersion,
     player,
     base,
     moves: [],
@@ -348,11 +442,15 @@ export function advance(
     next = apply(g, move);
   let result = end(next, [...history, entry(next)]);
   if (m.puzzle !== undefined) {
-    const q = challenges[m.puzzle];
+    const q = (m.version === matchVersion ? challenges : legacyChallenges)[
+      m.puzzle
+    ];
     const success =
-      move.ability === q.a &&
-      move.to === q.to &&
-      (m.puzzle !== 9 || result?.reason === "詰み");
+      m.version === matchVersion
+        ? move.from === q.from && move.to === q.to && move.ability === undefined
+        : move.ability === q.a &&
+          move.to === q.to &&
+          (m.puzzle !== 9 || result?.reason === "詰み");
     result = {
       winner: success ? 0 : 1,
       reason: success ? "課題達成" : "もう一度挑戦しよう",

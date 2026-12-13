@@ -4,7 +4,8 @@ import type { Match } from "../lib/play";
 import { read, write, type Prefs } from "../lib/settings";
 import type { Move } from "../lib/rules";
 import { Pick, Tabs, Row } from "./ui";
-import { starter, deckError, version } from "../lib/data";
+import {matchVersion as version} from "../lib/orders";
+import { starter, deckError } from "../lib/data";
 export function useRoom(onMatch: (m: Match) => void) {
   const [room, set] = useState<RoomView>(),
     [error, fail] = useState(""),
@@ -251,7 +252,7 @@ export function Online({
         <div className="center">
           <h3>対戦相手を待っています…</h3>
           <p>
-            {room.match.base.magic ? "神駒バトル" : "通常将棋"} ・{" "}
+            {room.match.base.magic ? "神術バトル" : "通常将棋"} ・{" "}
             {room.match.config.time}分 ・ 待機期限{" "}
             {new Date(room.expires).toLocaleTimeString("ja-JP")}
           </p>
@@ -318,7 +319,7 @@ export function Online({
                 title="ルール"
                 value={rule}
                 set={select}
-                options={["神駒バトル", "通常将棋"]}
+                options={["神術バトル", "通常将棋"]}
               />
               {!rule && (
                 <Pick
@@ -412,7 +413,7 @@ export function Ranking() {
     );
   return (
     <>
-      <Tabs value={mode} set={set} options={["神駒バトル", "通常将棋"]} />
+      <Tabs value={mode} set={set} options={["神術バトル", "通常将棋"]} />
       <p>対人ランク戦 ・ 上位20名</p>
       {!rows.length && <p>{err || "まだランキングの記録がありません。"}</p>}
       {rows.map(({ alias, rating }, i) => (

@@ -1,4 +1,10 @@
-import { orders, locked, unavailable } from "../lib/orders";
+import {
+  catalog,
+  impact,
+  matchVersion,
+  locked,
+  unavailable,
+} from "../lib/orders";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeft,
@@ -34,6 +40,7 @@ import {
 } from "../lib/rules";
 import {
   challenges,
+  legacyChallenges,
   replay,
   advance,
   finishLocal,
@@ -90,7 +97,10 @@ export function Battle({
     [fx, animate] = useState("");
   const { config: c, player: me, result } = m,
     opp = other(me),
-    puzzle = m.puzzle !== undefined ? challenges[m.puzzle] : null;
+    puzzle =
+      m.puzzle !== undefined
+        ? (m.version === matchVersion ? challenges : legacyChallenges)[m.puzzle]
+        : null;
   const { states, history } = useMemo(() => replay(m), [m]);
   const n = review ? index : m.moves.length,
     g = states[n],
@@ -98,6 +108,12 @@ export function Battle({
     mine = me === g.turn,
     cpu = !mine && !m.online && !result && !review,
     playing = !result && !review;
+  const orders = catalog(g);
+  const spellEffect =
+    g.spells && last?.order !== undefined
+      ? impact(states[n - 1], last.order, mine)
+      : undefined;
+  const activated = last?.ability !== undefined || last?.order !== undefined;
   const moves = useMemo(() => legal(g), [g]),
     q =
       selected === undefined
@@ -156,7 +172,7 @@ export function Battle({
   const latest = useRef({ change, m, send });
   latest.current = { change, m, send };
   const npc = npcs[c.npc],
-    excited = !review && !!(result || (last?.ability !== undefined && mine)),
+    excited = !review && !!(result || (activated && mine)),
     face = portrait(c.npc, excited),
     warn = check(g);
   const actor = mine ? npc : npc === rin ? yu : rin;
@@ -217,7 +233,7 @@ export function Battle({
       animate(
         last.order !== undefined ? orders[last.order].name : skills[a!].name,
       );
-      const id = setTimeout(() => animate(""), c.time ? 750 : 1350);
+      const id = setTimeout(() => animate(""), c.time ? 1750 : 2200);
       return () => {
         clearTimeout(id);
         animate("");
@@ -266,9 +282,12 @@ export function Battle({
         const delay = asking
           ? 0
           : c.time
-            ? Math.min(550, remaining(m)[g.turn] / 4)
+            ? Math.min(
+                effects && last?.order !== undefined ? 1750 : 550,
+                remaining(m)[g.turn] / 4,
+              )
             : effects && (special || last?.order !== undefined)
-              ? 1350
+              ? 2200
               : 550;
         timer = setTimeout(
           () => {
@@ -374,6 +393,12 @@ export function Battle({
           {!mineSeat && (
             <small>{m.online ? "対人戦" : "NPC Lv." + c.level}</small>
           )}
+          {g.spells && (
+            <small className="spellTag">
+              {orders[g.spells[s]].name}{" "}
+              {g.used?.[s] ? "済" : "✦" + orders[g.spells[s]].cost}
+            </small>
+          )}
         </div>
         <div className="hand">
           {g.h[s].length ? (
@@ -460,7 +485,7 @@ export function Battle({
             : m.story !== undefined
               ? chapters[m.story][4]
               : g.magic
-                ? "神駒バトル"
+                ? "神術バトル"
                 : "通常将棋"}
         </h2>
         <div>
@@ -485,9 +510,9 @@ export function Battle({
                   ? result.winner === me
                     ? "見事な一手でした。"
                     : "また手合わせしよう。"
-                  : last?.ability !== undefined && !mine
+                  : activated && !mine
                     ? "その神力、見せてもらった！"
-                    : mine && last?.ability !== undefined
+                    : mine && activated
                       ? "ここで神力を解き放つ！"
                       : npc.greeting}
             </p>
@@ -561,6 +586,12 @@ export function Battle({
                         style={color ? { color } : undefined}
                       >
                         <b>{label(p)}</b>
+                        {p.skin !== undefined && (
+                          <span
+                            className="ribbon"
+                            style={{ background: skills[p.skin].color }}
+                          />
+                        )}
                         {color && <i>✦</i>}
                         {p.id === g.shield && <Shield size={14} />}
                       </span>
@@ -579,7 +610,12 @@ export function Battle({
             </div>
             {fx && effects && (
               <button
-                className="cutin"
+                key={n}
+                className={
+                  g.spells && last?.order !== undefined
+                    ? "cutin spellBurst"
+                    : "cutin"
+                }
                 aria-label={fx + "の演出を閉じる"}
                 onClick={() => animate("")}
                 style={{ borderColor: special?.color ?? "#f7d28d" }}
@@ -593,15 +629,26 @@ export function Battle({
                   <strong style={{ color: special?.color ?? "#f7d28d" }}>
                     {fx}
                   </strong>
-                  <small>
-                    {actor.name}「
-                    {mine
-                      ? "ここで決める！"
-                      : actor === rin
-                        ? "いっけー！"
-                        : "今がチャンスだよ！"}
-                    」
-                  </small>
+                  {g.spells && last?.order !== undefined ? (
+                    <>
+                      <b className="impact">{spellEffect}</b>
+                      {last.order >= 7 && (
+                        <small>
+                          {mine ? "あなたの次の１手だけ" : "相手の次の１手だけ"}
+                        </small>
+                      )}
+                    </>
+                  ) : (
+                    <small>
+                      {actor.name}「
+                      {mine
+                        ? "ここで決める！"
+                        : actor === rin
+                          ? "いっけー！"
+                          : "今がチャンスだよ！"}
+                      」
+                    </small>
+                  )}
                 </span>
               </button>
             )}
@@ -628,9 +675,9 @@ export function Battle({
             )}
           </div>
           {playing && last?.order !== undefined && (
-            <div className="replayline">
+            <div className="replayline spellResult">
               {mine ? "相手" : "自分"}の神術・{orders[last.order].name}　
-              {orders[last.order].desc}
+              {g.spells ? spellEffect : orders[last.order].desc}
             </div>
           )}
           {playing && (
@@ -685,7 +732,7 @@ export function Battle({
                   "まずは手前の「歩」をタップ。前の丸印に進もう。"
                 ) : mine ? (
                   "駒を選んで、移動先をタップ。" +
-                  (g.magic ? " ✦ は神駒です。" : "")
+                  (g.spells && !g.used?.[me] ? " 神術も１回使えます。" : "")
                 ) : (
                   "相手の着手を待っています。"
                 ))}
@@ -761,8 +808,18 @@ export function Battle({
                 　{result.reason}
               </h2>
               <p>
-                {n}手 ・ 神駒発動{" "}
-                {m.moves.filter((x) => x.ability !== undefined).length} 回　
+                {n}手 ・{" "}
+                {g.magic && (
+                  <>
+                    神術発動{" "}
+                    {
+                      m.moves.filter(
+                        (x) => x.order !== undefined || x.ability !== undefined,
+                      ).length
+                    }{" "}
+                    回　
+                  </>
+                )}
                 {puzzle
                   ? puzzle.hint
                   : "獲得 " +
@@ -819,7 +876,13 @@ export function Battle({
                       select(puzzle.from);
                       advise(
                         moves.find(
-                          (x) => x.to === puzzle.to && x.ability === puzzle.a,
+                          (x) =>
+                            x.from === puzzle.from &&
+                            x.to === puzzle.to &&
+                            x.ability ===
+                              (m.version === matchVersion
+                                ? undefined
+                                : puzzle.a),
                         ),
                       );
                       say(puzzle.hint);
@@ -836,7 +899,7 @@ export function Battle({
                   待った
                 </button>
               )}
-              {g.magic && (
+              {g.magic && !g.spells && (
                 <button
                   className={readySkills.size ? "charged" : ""}
                   onClick={() => {
@@ -849,7 +912,14 @@ export function Battle({
                 </button>
               )}
               {g.used && (
-                <button onClick={() => show("orders")}>
+                <button
+                  className={
+                    mine && moves.some((x) => x.order !== undefined)
+                      ? "charged"
+                      : ""
+                  }
+                  onClick={() => show("orders")}
+                >
                   神術{g.used[me] ? "済" : ""}
                 </button>
               )}
@@ -914,7 +984,7 @@ export function Battle({
           {modal === "orders" && (
             <>
               <p>
-                10種類から1局に1回、駒を動かさず1手を使います。王手中は使用できません。
+                1局に1回、駒を動かさず1手を使います。王手中は使用できません。
               </p>
               <div className="between">
                 <em>神力 {g.energy[me]} / 10</em>
@@ -923,7 +993,14 @@ export function Battle({
                   {g.used?.[opp] ? "使用済" : "未使用"}
                 </small>
               </div>
+              {g.spells && (
+                <p>
+                  相手の神術「{orders[g.spells[opp]].name}」<br />
+                  {orders[g.spells[opp]].desc}
+                </p>
+              )}
               {orders.map((o, id) => {
+                if (g.spells && id !== g.spells[me]) return null;
                 const option = moves.find((x) => x.order === id);
                 const reason = !mine
                   ? "相手の手番"

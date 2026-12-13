@@ -2517,3 +2517,102 @@ article:has(.popguide) {
     border-width: 2px;
   }
 }
+.spellPick {
+  background: #fff8df;
+  border: 2px solid #393357;
+  border-radius: 16px;
+  padding: 12px;
+  margin: 12px 0;
+  color: #302555;
+  font-weight: 700;
+  font-size: 14px;
+}
+.spellPick label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.spellPick select {
+  flex: 1;
+  min-width: 0;
+  max-width: 100%;
+}
+.spellPick div {
+  padding: 7px 0;
+}
+.spellPick div + div {
+  border-top: 2px dashed #eaac62;
+}
+.spellPick b {
+  color: #9a2665;
+}
+.seat .spellTag {
+  display: block;
+  font-size: 11px;
+  line-height: 1.3;
+}
+.piece .ribbon {
+  position: absolute;
+  bottom: 5%;
+  width: 55%;
+  height: 8%;
+  left: 22%;
+  border-radius: 20px;
+}
+button.charged {
+  background: #ffe143;
+  color: #342448;
+  box-shadow: inset 0 -4px #ff982c;
+}
+.cutin.spellBurst {
+  top: 27%;
+  min-height: 44%;
+  background:
+    radial-gradient(ellipse at 68% 50%, #571378 6%, transparent 88%),
+    repeating-conic-gradient(
+      from 5deg at 70% 53%,
+      #f12d82 0 8deg,
+      #9c1880 8deg 16deg
+    );
+  box-shadow:
+    0 0 0 3px #341751,
+    0 6px 0 #321948,
+    0 0 30px #ffd751;
+  transform: rotate(-3deg);
+  font-family: var(--round);
+}
+.spellBurst img {
+  width: 32%;
+  align-self: flex-end;
+}
+.spellBurst span {
+  width: 68%;
+  padding: 1cqw 0;
+}
+.spellBurst strong,
+.spellBurst .impact {
+  display: block;
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  line-height: 1.28;
+  font-size: 7cqw;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 1.35cqw #33104f;
+  text-shadow: 0 0.95cqw #311148;
+}
+.spellBurst .impact {
+  color: #fffb49;
+  font-size: 7.1cqw;
+}
+.spellBurst small {
+  font-family: inherit;
+  font-weight: 900;
+}
+.battle .spellResult {
+  color: #681054;
+  background: #fff1af;
+  font-weight: 900;
+  padding-block: 4px;
+  margin: 2px 0;
+}

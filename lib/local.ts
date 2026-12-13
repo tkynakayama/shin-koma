@@ -1,3 +1,4 @@
+import { matchVersion } from "./orders";
 import { z } from "zod";
 import { settings, moveInput, skill } from "./schema";
 import { challenges, type Match } from "./play";
@@ -12,6 +13,7 @@ const piece = z
     s: side,
     k: int.max(7),
     a: skill.optional(),
+    skin: skill.optional(),
     p: z.boolean().optional(),
     spent: z.boolean().optional(),
     paid: z.boolean().optional(),
@@ -24,13 +26,17 @@ const base = z
     magic: z.boolean(),
     energy: z.tuple([int.max(10), int.max(10)]),
     turn: z.literal(0),
-    rule: z.enum(["1.1", version]).optional(),
+    rule: z.enum(["1.1", version, matchVersion]).optional(),
     used: z.tuple([z.boolean(), z.boolean()]).optional(),
+    spells: z.tuple([int.max(9), int.max(9)]).optional(),
     timed: z.boolean().optional(),
   })
   .refine((g) => {
     const pieces = [...g.b, ...g.h.flat()].filter((p) => p != null);
     return (
+      (g.rule !== matchVersion ||
+        ((!g.magic || (g.spells && g.used)) &&
+          pieces.every((p) => p.a === undefined))) &&
       new Set(pieces.map((p) => p.id)).size === pieces.length &&
       [0, 1].every(
         (s) => g.b.filter((p) => p?.s === s && p.k === 7).length === 1,
@@ -39,7 +45,7 @@ const base = z
   });
 const match = z.object({
   id: z.uuid(),
-  version: z.enum(["1.0", "1.1", version]),
+  version: z.enum(["1.0", "1.1", version, matchVersion]),
   player: side,
   config: settings.shape.config,
   base,

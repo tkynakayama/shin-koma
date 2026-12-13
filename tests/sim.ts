@@ -1,8 +1,9 @@
 import { think, value } from "../lib/ai";
-import { decks, npcs } from "../lib/data";
+import { createMatch, defaults } from "../lib/play";
+import { npcSpell, matchVersion, spells } from "../lib/orders";
+import { npcs } from "../lib/data";
 import {
   apply,
-  initial,
   legal,
   entry,
   end,
@@ -32,8 +33,10 @@ for (let i = 0; i < Number(process.argv[2] || 1000); i++) {
     if (i % 4 >= 2) players.reverse();
     styles.splice(0, 2, ...players.map((id) => npcs[id].style));
   }
-  const chosen = players.map((j) => (roster ? npcs[j].deck : decks[j]));
-  let g = initial(magic ? chosen : undefined),
+  let g = createMatch(
+      { ...defaults, magic, spell: npcSpell[players[0]], npc: players[1] },
+      [],
+    ).base,
     hist = [entry(g)],
     uses: number[][] = [[], []],
     cost = [0, 0],
@@ -48,7 +51,8 @@ for (let i = 0; i < Number(process.argv[2] || 1000); i++) {
     if (result || ply === Number(process.argv[6] || 600)) break;
     if (magic)
       for (const m of moves)
-        if (m.ability !== undefined) opportunities.add(s * 35 + m.ability);
+        if (m.order !== undefined)
+          opportunities.add(s * spells.length + m.order);
     const { move } = think({
       g,
       level: level[s],
@@ -58,8 +62,8 @@ for (let i = 0; i < Number(process.argv[2] || 1000); i++) {
       nodes: Math.max(moves.length, Number(process.argv[3] || 160)),
     });
     if (!moves.some((m) => same(m, move))) throw Error("illegal");
-    if (move.ability !== undefined) {
-      uses[s].push(move.ability);
+    if (move.order !== undefined) {
+      uses[s].push(move.order);
       const diff = [...g.b, ...g.h.flat()].reduce(
         (n, p) => (!p ? n : n + value(p.k, p.p) * (p.s === s ? 1 : -1)),
         0,
@@ -72,6 +76,7 @@ for (let i = 0; i < Number(process.argv[2] || 1000); i++) {
     hist.push(entry(g));
   }
   const record = {
+    version: matchVersion,
     i,
     level,
     styles,

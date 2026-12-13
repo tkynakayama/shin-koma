@@ -36,15 +36,15 @@ test("通常対局、Lv10、待った、ヒント、投了、再戦、棋譜", a
   await p.locator(".actions button").last().click();
   await expect(p.locator(".turnbar")).toContainText("1 手");
 });
-test("チャレンジ、神力消費、駒図鑑とデッキ復元", async ({ page: p }) => {
+test("チャレンジ、通常移動、駒図鑑とデッキ復元", async ({ page: p }) => {
   await home(p);
   await p.getByText("逆転チャレンジ").tap();
-  await p.getByText(/歩で飛車を奪え/).tap();
+  await p.getByText(/歩で飛車を取ろう/).tap();
   await p.locator('[data-i="40"]').tap();
-  await p.locator('[data-i="30"]').tap();
-  await p.getByText(/神力 −3/).click();
+  await p.locator('[data-i="31"]').tap();
+
   await expect(p.locator(".summary")).toContainText("課題達成");
-  await expect(p.locator(".seat").last()).toContainText("神力 0");
+
   await p.getByText("ホームへ").click();
   await p.locator("nav button").nth(1).click();
   await p.locator(".cards button").first().click();
@@ -286,15 +286,16 @@ test("神術を選んで確認し、1手消費後も棋譜と使用済みを復�
   await p.getByText("相手をえらぶ").tap();
   await p.getByText("対局開始").tap();
   await p.getByText("神術", { exact: true }).tap();
-  await expect(p.locator(".ritual")).toHaveCount(10);
-  await p.locator(".ritual").filter({ hasText: "神泉" }).tap();
-  await p.getByText(/神術・神泉/).tap();
+  await expect(p.locator(".ritual")).toHaveCount(1);
+  await p.locator(".ritual").filter({ hasText: "月蝕" }).tap();
+  await p.getByText(/神術・月蝕/).tap();
   await expect(p.locator(".cutin img")).toHaveAttribute("src", "/cast/yu-wink.webp");
-  await expect(p.locator(".cutin")).toContainText("神泉");
+  await expect(p.locator(".cutin")).toContainText("月蝕");
   await expect(p.locator(".cutin small").first()).toHaveCSS("color", "rgb(255, 248, 218)");
+  await expect(p.locator(".impact")).toContainText("相手の神力 −2");
   await p.locator(".cutin").tap();
   await expect(p.locator(".cutin")).toHaveCount(0);
-  await expect(p.locator(".seat").last()).toContainText("神力 5");
+  await expect(p.locator(".seat").last()).toContainText("神力 0");
   await expect(p.locator(".turnbar")).toContainText("2 手");
   await p.reload();
   await p.getByText("対局再開").tap();
@@ -360,12 +361,11 @@ test("小さなスマホで駒の図解と神力消費を試せる", async ({ pa
   await expect(p.locator(".trygrid")).toBeHidden();
   await expect(p.locator(".atlas span").filter({ hasText: "●" })).toHaveCount(2);
   await p.locator(".popnext").tap();
-  await p.getByLabel("歩を選ぶ").tap();
-  await p.getByLabel("斜めの銀を取る").tap();
-  await expect(p.locator(".power")).toContainText("神力 0");
-  await expect(p.getByRole("status")).toContainText("銀を取った");
-  await p.getByLabel("もう一度").tap();
-  await expect(p.locator(".power")).toContainText("神力 3");
+  await p.getByText(/月蝕を発動/).tap();
+  await expect(p.locator(".power")).toContainText("✦ 0");
+  await expect(p.getByRole("status")).toContainText("相手の神力 −4");
+  await p.getByRole("button",{name:"もう一度"}).tap();
+  await expect(p.locator(".power")).toContainText("✦ 4");
   await p.getByText("神力のため方").tap();
   expect(await p.locator("dialog").evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
 });
@@ -373,6 +373,7 @@ test("小さなスマホで駒の図解と神力消費を試せる", async ({ pa
 test("表紙からリンと練習し、初手を指して再開", async ({ page: p }) => {
   await home(p);
   await p.getByText("リンと練習").tap();
+  await p.getByText("リンとスタート！").tap();
   await expect(p.locator(".seat").first()).toContainText("リン");
   await expect(p.locator(".seat").first()).toContainText("NPC Lv.1");
   await expect(p.locator(".seat").last()).toContainText("神力 5");
@@ -382,4 +383,16 @@ test("表紙からリンと練習し、初手を指して再開", async ({ page:
   await p.reload();
   await p.getByText("対局再開").tap();
   await expect(p.locator('[data-i="47"]')).toContainText("歩");
+});
+test("ツクヨが固有の神術を使い、選んだ神術は変わらない",async({page:p})=>{
+ await home(p);
+ await p.getByText("相手をえらぶ").tap();
+ await p.locator(".faces button").filter({hasText:"ツクヨ"}).tap();
+ await p.locator(".spellPick select").selectOption("2");
+ await p.getByText("対局開始").tap();
+ await p.locator('[data-i="56"]').tap();
+ await p.locator('[data-i="47"]').tap();
+ await expect(p.locator(".impact")).toContainText("あなたの神力 −2");
+ await expect(p.locator(".seat").first()).toContainText("月蝕 済");
+ await expect(p.locator(".seat").last()).toContainText("歩のおかえり");
 });
