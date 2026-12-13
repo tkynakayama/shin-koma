@@ -1,0 +1,29 @@
+
+> shin-koma@0.3.0 e2e
+> playwright test
+
+
+Running 18 tests using 1 worker
+
+(node:14264) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 tests/game.e2e.ts:7:1 › 通常対局、Lv10、待った、ヒント、投了、再戦、棋譜 (5.2s)
+  ✓   2 tests/game.e2e.ts:39:1 › チャレンジ、神力消費、駒図鑑とデッキ復元 (2.5s)
+  ✓   3 tests/game.e2e.ts:60:1 › フレンド対局・再接続・投了 (8.7s)
+  ✓   4 tests/game.e2e.ts:86:1 › 対局APIの権限・冪等性・同時着手 (130ms)
+  ✓   5 tests/game.e2e.ts:137:3 › 盤面とメニューの収まり 320 (1.1s)
+  ✓   6 tests/game.e2e.ts:137:3 › 盤面とメニューの収まり 390 (1.3s)
+  ✓   7 tests/game.e2e.ts:137:3 › 盤面とメニューの収まり 768 (1.3s)
+  ✓   8 tests/game.e2e.ts:137:3 › 盤面とメニューの収まり 1280 (1.6s)
+  ✓   9 tests/game.e2e.ts:137:3 › 盤面とメニューの収まり 1440 (1.6s)
+  ✓  10 tests/game.e2e.ts:162:1 › カジュアル対戦と通報・ブロック (88ms)
+  ✓  11 tests/game.e2e.ts:196:1 › 一度遊んだ端末でオフラインNPC対局 (3.4s)
+  ✓  12 tests/game.e2e.ts:213:1 › リンとユウの案内・8人の選択とユウの応手・6章の維持 (4.0s)
+  ✓  13 tests/qa.e2e.ts:16:1 › 旧棋譜が読み取り専用で、中断局の意図しない上書きを防ぐ (2.7s)
+  ✓  14 tests/qa.e2e.ts:42:1 › 破損設定を退避して起動、保存不可時にも練習できる (1.4s)
+  ✓  15 tests/qa.e2e.ts:64:1 › 第18問を図鑑から開始し、正解、再生、終局の手数表示まで (1.9s)
+  ✓  16 tests/qa.e2e.ts:87:1 › 愛称検索・自動編成の取り消し・お試し編成の対人利用を止める (1.7s)
+  ✓  17 tests/qa.e2e.ts:114:1 › 時間切れで投了確認を閉じ、再開時にも残時間を復元 (1.7s)
+  ✓  18 tests/qa.e2e.ts:140:1 › 横持ちで駒と操作欄が重ならず、練習用の歩をタップ可能 (1.7s)
+
+  18 passed (43.1s)

@@ -1,0 +1,13 @@
+
+> shin-koma@0.2.0 test
+> vitest run
+
+
+ RUN  v5.1.2 /workspace/shin-koma
+
+
+ Test Files  2 passed (2)
+      Tests  60 passed (60)
+   Start at  14:23:10
+   Duration  3.71s (tests 98%, import 1%)
+

@@ -1,0 +1,32 @@
+import { POST } from "../app/api/game/route";
+import client from "../.cf-build/client.json";
+
+type Bindings = {
+  ASSETS: { fetch(request: Request): Promise<Response> };
+  NEXT_PUBLIC_SUPABASE_URL?: string;
+  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY?: string;
+  SUPABASE_SERVICE_ROLE_KEY?: string;
+};
+
+export default {
+  async fetch(request: Request, env: Bindings): Promise<Response> {
+    const path = new URL(request.url).pathname;
+    if (!path.startsWith("/api/")) return env.ASSETS.fetch(request);
+    if (path !== "/api/game") return new Response(null, { status: 404 });
+    if (request.method !== "POST")
+      return new Response(null, { status: 405, headers: { Allow: "POST" } });
+    if (
+      !client.url ||
+      !client.key ||
+      !env.SUPABASE_SERVICE_ROLE_KEY ||
+      env.NEXT_PUBLIC_SUPABASE_URL !== client.url ||
+      env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY !== client.key
+    ) {
+      return Response.json(
+        { error: "対局サーバーのSupabase接続設定が必要です。" },
+        { status: 503 },
+      );
+    }
+    return POST(request);
+  },
+};

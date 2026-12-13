@@ -1,0 +1,18 @@
+
+> shin-koma@0.1.0 e2e
+> playwright test --grep フレンド --repeat-each=3
+
+
+Running 3 tests using 1 worker
+
+(node:4436) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/game.e2e.ts:54:1 › フレンド対局・再接続・投了 (8.2s)
+(node:4679) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  2 tests/game.e2e.ts:54:1 › フレンド対局・再接続・投了 (7.9s)
+(node:4958) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  3 tests/game.e2e.ts:54:1 › フレンド対局・再接続・投了 (7.8s)
+
+  3 passed (26.1s)
