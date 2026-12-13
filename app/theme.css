@@ -2216,3 +2216,304 @@ select {
     padding: 1px 12px;
   }
 }
+
+/* コミック調の空。盤面に重ならない背景レイヤー */
+:root {
+  --comic: #213457;
+  --sky:
+    repeating-conic-gradient(
+      from 6deg at 50% 44%,
+      #ffffff40 0deg 9deg,
+      transparent 9deg 19deg
+    ),
+    linear-gradient(#42caff, #70e9ed 70%, #ffeda4);
+}
+body {
+  background: #b5f1ef;
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  background:
+    url(/comic-sky.svg) center/cover no-repeat,
+    radial-gradient(#087fd424 1.6px, transparent 1.8px) 0 0/9px 9px,
+    var(--sky);
+}
+body:has(.battle)::before {
+  opacity: 0.44;
+}
+.mast,
+footer {
+  background: #fffef7;
+  border: solid var(--comic);
+  border-width: 0 0 3px;
+  box-shadow: 0 4px #2378ad45;
+}
+footer {
+  border-width: 3px 0 0;
+  box-shadow: 0 -4px #2378ad22;
+}
+.tools button,
+nav button.current {
+  box-shadow:
+    inset 0 0 0 2px var(--comic),
+    0 2px var(--comic);
+  background: #9af5da;
+}
+.tools .profile {
+  background: #ffdf6a;
+}
+.hero {
+  border-color: white;
+  box-shadow:
+    0 0 0 3px var(--comic),
+    0 7px var(--comic),
+    0 13px #0e6b9f54;
+  position: relative;
+}
+.copy .kicker {
+  color: white;
+  background: var(--comic);
+  border: 2px solid white;
+  box-shadow: 0 3px var(--comic);
+  z-index: 1;
+  transform: rotate(-4deg);
+  margin-bottom: 1.2em;
+}
+.copy h1 {
+  isolation: isolate;
+  filter: none;
+  position: relative;
+  margin-bottom: 0.28em;
+  white-space: nowrap;
+}
+.copy h1::before {
+  content: "";
+  position: absolute;
+  inset: -28% -8% -21% -7%;
+  z-index: -1;
+  background: url(/pop.svg) center/100% 100% no-repeat;
+}
+.copy h1 span {
+  color: #ff4066;
+  -webkit-text-stroke: 0.13em white;
+  filter: drop-shadow(0.022em 0.065em var(--comic))
+    drop-shadow(-0.018em -0.018em var(--comic));
+}
+.copy h1 span:nth-child(2) {
+  color: #009e97;
+}
+.copy h1 span:nth-child(3) {
+  color: #ff731e;
+}
+.copy h1 span:nth-child(4) {
+  color: #7444d7;
+}
+.copy p:not(.kicker) {
+  background: #fffef1;
+  color: var(--comic);
+  border-radius: 30px;
+  padding: 2px 14px;
+  font-weight: 800;
+}
+.start,
+.choose,
+.primary,
+.popnext {
+  border: 2.5px solid var(--comic);
+  color: var(--comic);
+  background: linear-gradient(#fff486, #ffcf32 59%, #ffbc24 60%);
+  box-shadow:
+    inset 0 3px #fff9c9,
+    0 4px var(--comic);
+}
+.choose {
+  background: linear-gradient(white 65%, #dcf8ff 66%);
+  box-shadow:
+    inset 0 3px white,
+    0 4px var(--comic);
+}
+.mode {
+  --card: #ffe668;
+  border: 2.5px solid var(--comic);
+  background:
+    radial-gradient(#fff8 1.4px, transparent 1.6px) right top/8px 8px,
+    linear-gradient(115deg, #fffbee40, transparent),
+    var(--card);
+  box-shadow:
+    inset 0 0 0 3px #fff9,
+    0 5px var(--comic);
+  color: var(--comic);
+}
+.storyLink {
+  --card: #c8acff;
+}
+.puzzleLink {
+  --card: #ff9ea9;
+}
+.mode h2 {
+  text-shadow: 1px 2px white;
+}
+.mode span {
+  color: var(--comic);
+}
+.mode img {
+  box-shadow:
+    0 0 0 2px var(--comic),
+    0 4px var(--comic);
+}
+.mode svg {
+  stroke-width: 2.7;
+}
+.coming {
+  background: #ffffffed;
+  border: 2px solid var(--comic);
+  border-radius: 24px;
+  padding: 0 14px;
+  min-height: 35px;
+  box-shadow: 0 2px var(--comic);
+}
+.home button:active,
+.primary:active,
+.popnext:active {
+  translate: 0 2px;
+}
+dialog {
+  border-color: var(--comic);
+  box-shadow:
+    0 5px var(--comic),
+    0 0 0 3px white,
+    0 17px 40px #17375b55;
+}
+article header,
+article:has(.popguide) header {
+  background:
+    radial-gradient(#ffffff96 1.6px, transparent 1.8px) 0 0/9px 9px,
+    linear-gradient(110deg, #91ffdb, #79dbff);
+  border-bottom: 2px solid var(--comic);
+}
+article header h2 {
+  text-shadow: 0 2px white;
+}
+article header .icon,
+.actions button,
+.seat,
+.easyplay {
+  border: 2px solid var(--comic);
+}
+article:has(.popguide) {
+  background: var(--sky);
+}
+.sheet .faces button,
+.cards button,
+.row,
+.secondary,
+.sheet .lvl button,
+.sheet .tabs button {
+  border-color: #456181;
+  box-shadow: 0 3px #304568;
+}
+.sheet button.on,
+.sheet .lvl button.on,
+.seat.turn,
+.actions button.charged {
+  border-color: var(--comic);
+  background: #ffdf58;
+  color: var(--comic);
+  box-shadow: 0 3px var(--comic);
+}
+.seat.turn {
+  background: linear-gradient(100deg, #ffe565, #fff4b8);
+  box-shadow: none;
+}
+.battle .actions button {
+  box-shadow: 0 3px var(--comic);
+}
+.battle .actions button:disabled {
+  opacity: 1;
+  background: #dbe9ef;
+  color: #596a80;
+  box-shadow: 0 3px #72869b;
+  border-color: #72869b;
+}
+.battle .actions button:disabled svg {
+  color: inherit;
+}
+.battle .turnbar,
+.battle .matchhead,
+.battle .guide,
+.battle .replayline {
+  background: #fffc;
+  border-radius: 12px;
+  padding-inline: 6px;
+}
+.battle .guide {
+  border-top: 2px dashed #97cdc7;
+}
+@media (min-width: 681px) {
+  .copy p:not(.kicker) {
+    position: relative;
+    z-index: 1;
+  }
+  body::before {
+    background:
+      radial-gradient(#087fd424 1.7px, transparent 2px) 0 0/9px 9px,
+      var(--sky);
+  }
+  body::after {
+    content: "";
+    position: fixed;
+    pointer-events: none;
+    z-index: -1;
+    inset: 0;
+    background:
+      url(/comic-sky.svg) left center/auto 100% no-repeat,
+      url(/comic-sky.svg) right center/auto 100% no-repeat;
+    mask-image: linear-gradient(
+      90deg,
+      black 0,
+      black min(12vw, 22vh),
+      transparent min(24vw, 43vh),
+      transparent calc(100% - min(24vw, 43vh)),
+      black calc(100% - min(12vw, 22vh))
+    );
+  }
+  body:has(.battle)::after {
+    opacity: 0.34;
+  }
+}
+@media (max-width: 680px) {
+  .copy h1 {
+    position: absolute;
+    left: 3%;
+    top: 24%;
+    font-size: 8.8cqw;
+  }
+  .copy .kicker {
+    top: 7%;
+    left: 4%;
+    font-size: 3cqw;
+    padding: 0 2cqw;
+    border-width: 1.5px;
+  }
+  .copy p:not(.kicker) {
+    margin-bottom: 8px;
+    padding: 1px 12px;
+  }
+  .copy {
+    background: linear-gradient(transparent 53%, #90eff4 65%);
+  }
+  .hero {
+    border-radius: 20px;
+  }
+  .mode {
+    border-width: 2px;
+  }
+  .start,
+  .choose {
+    border-width: 2px;
+  }
+}

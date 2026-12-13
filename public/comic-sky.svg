@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 420 780" fill="none">
+ <defs>
+  <g id="cloud" stroke-linejoin="round" stroke="#25639c" stroke-width="3">
+   <path fill="#b2ebff" d="M-12 26Q20 12 43 43C57 26 92 34 96 54C130 42 150 78 124 91H-12Z"/>
+   <path fill="#fffef3" d="M-12 10Q26 0 43 32C57 13 95 20 97 45C121 34 144 56 136 72Q126 78 117 72Q98 84 79 71Q57 88 34 75L-12 83Z"/>
+   <path d="M11 23Q29 25 32 39M55 35Q70 26 79 37" stroke="#b3eaff" stroke-width="6" stroke-linecap="round"/>
+  </g>
+  <g id="star" stroke="#23395c" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+   <path fill="#ffbf24" d="M0-21 7-8 22-6 11 5 14 20 0 13-14 20-11 5-22-6-7-8Z"/>
+   <path fill="#ffe956" stroke="none" d="M0-17 6-6 18-5 9 2Q0 11-10 3L-18-5-6-6Z"/>
+   <path d="M-10-3-5-4-2-9" stroke="white"/>
+  </g>
+  <path id="twinkle" d="M0-15Q2-2 12 0Q2 2 0 15Q-2 2-12 0Q-2-2 0-15Z" stroke="#243c68" stroke-width="2.5" fill="#fff9b7" stroke-linejoin="round"/>
+  <path id="bolt" d="M0 0 22-7 14 12 27 9 0 46 6 23-7 27Z" stroke="#243c68" stroke-width="3" fill="#ffdb33" stroke-linejoin="round"/>
+ </defs>
+ <use xlink:href="#cloud" transform="translate(-38 40) scale(.95)"/>
+ <use xlink:href="#cloud" transform="translate(440 98) scale(-.86 .86)"/>
+ <use xlink:href="#cloud" transform="translate(-69 377)"/>
+ <use xlink:href="#cloud" transform="translate(487 466) scale(-1 1)"/>
+ <use xlink:href="#cloud" transform="translate(437 616) scale(-1.04 1.04)"/>
+ <use xlink:href="#cloud" transform="translate(-18 658) scale(1.05)"/>
+ <use xlink:href="#star" transform="translate(109 97) rotate(16) scale(.8)"/>
+ <use xlink:href="#star" transform="translate(352 76) rotate(-15)"/>
+ <use xlink:href="#star" transform="translate(68 650) rotate(-16)"/>
+ <use xlink:href="#star" transform="translate(373 577) rotate(10) scale(.7)"/>
+ <use xlink:href="#bolt" transform="translate(36 258) rotate(14)"/>
+ <use xlink:href="#bolt" transform="translate(282 683) rotate(-8) scale(.68)"/>
+ <use xlink:href="#twinkle" x="170" y="73"/>
+ <use xlink:href="#twinkle" x="288" y="112"/>
+ <use xlink:href="#twinkle" x="380" y="339"/>
+ <use xlink:href="#twinkle" x="78" y="518"/>
+ <use xlink:href="#twinkle" x="116" y="685"/>
+ <use xlink:href="#twinkle" x="313" y="648"/>
+ <g stroke-linecap="round" stroke-width="7">
+  <path stroke="#ff527d" d="M214 99l9-15m-205 522 9 11m363-397 8-10M156 695l-3 9"/>
+  <path stroke="#fff" d="M252 60l4 11m-232 269 7 9m262 267-11 8m-78 93-5 9M349 269l-7 13"/>
+  <path stroke="#8963ef" d="M265 88l9 7M101 611l7 9m279-213 6 14M64 170l-3 11"/>
+  <path stroke="#ffdb33" d="M43 567l-6 11m332-95-7-9M302 57l-4 11M336 703l-7 8"/>
+ </g>
+</svg>

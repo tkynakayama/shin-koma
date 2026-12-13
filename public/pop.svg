@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 250" preserveAspectRatio="none">
+<defs>
+<pattern id="d" patternUnits="userSpaceOnUse" width="12" height="12"><circle cx="3" cy="3" r="2" fill="#ff9e24"/><circle cx="9" cy="9" r="2" fill="#ff9e24"/></pattern>
+<path id="p" d="M18 124 54 114 14 50 105 75 93 32 170 60 183 9 227 55 278 25 286 55 394 6 372 47 461 29 441 84 493 84 455 125 485 174 409 163 433 215 338 183 324 230 278 199 242 237 199 201 126 237 141 194 43 221 65 170 6 168 49 143Z"/>
+</defs>
+<g stroke="#213457" stroke-linejoin="round" stroke-width="8">
+<use href="#p" fill="#213457" transform="translate(0 6)"/>
+<use href="#p" fill="#ffe143"/>
+</g>
+<use href="#p" fill="url(#d)" opacity=".55"/>
+<path d="M31 65 91 89M301 58 379 18M407 58 448 42 435 76M69 169 55 203 125 184" fill="none" stroke="white" stroke-width="7" stroke-linecap="round"/>
+</svg>
