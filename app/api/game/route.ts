@@ -75,6 +75,7 @@ const input = z.discriminatedUnion("action", [
     move: z.union([z.literal("resign"), z.literal("declare"), moveInput]),
   }),
 ]);
+const onlineMatchesEnabled: boolean = false;
 const buckets = new Map<string, { reset: number; count: number }>();
 function limited(id: string, limit: number) {
   const now = Date.now();
@@ -117,6 +118,15 @@ export async function POST(req: Request) {
     const parsed = input.safeParse(JSON.parse(text));
     if (!parsed.success) return failure();
     const a = parsed.data;
+    if (
+      !onlineMatchesEnabled &&
+      a.action !== "status" &&
+      a.action !== "rank" &&
+      a.action !== "account" &&
+      a.action !== "save" &&
+      a.action !== "solve"
+    )
+      return failure("オンライン対戦は工事中です。", 503);
     if (limited("global", 1500))
       return failure("しばらくお待ちください。", 429);
     if (configured && !db)

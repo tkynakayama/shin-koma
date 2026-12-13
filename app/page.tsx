@@ -52,7 +52,7 @@ import { Collection } from "./collection";
 import { Battle } from "./battle";
 import { Row, Sheet, Tabs, Toggle, Pick } from "./ui";
 import { auth, api, type Account } from "../lib/client";
-import { Online, useRoom, Ranking, Login } from "./online";
+import { useRoom, Ranking, Login } from "./online";
 const menu = [
   "ホーム",
   "駒コレクション",
@@ -61,8 +61,8 @@ const menu = [
   "ランキング",
   "ミッション",
 ];
-const titles = ["オンライン対戦", "ストーリー", "逆転チャレンジ"];
-const info = ["招待・カジュアル対局", "神棋皇を目指す旅", "一手で形勢逆転"];
+const titles = ["オンライン対戦（工事中）", "ストーリー", "逆転チャレンジ"];
+const info = ["現在ご利用いただけません", "神棋皇を目指す旅", "一手で形勢逆転"];
 const homeIcons = [House, LibraryBig, Layers3, ScrollText, Trophy, Origami];
 const sections = [Globe, Map, Flame];
 const initialProfile = {
@@ -667,16 +667,9 @@ export default function Game() {
             </>
           )}
           {panel === titles[0] && (
-            <Online
-              net={online}
-              prefs={prefs}
-              owned={profile.pieces.map((p) => p.skill)}
-              account={!!user}
-              npc={() => {
-                online.leave();
-                route("NPC対戦");
-              }}
-            />
+            <p>
+              オンライン対戦は工事中のため、現在ご利用いただけません。NPC対戦は引き続き遊べます。
+            </p>
           )}
           {panel === titles[1] &&
             (chapter === -1 ? (
