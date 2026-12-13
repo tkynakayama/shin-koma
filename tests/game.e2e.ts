@@ -8,7 +8,7 @@ test("通常対局、Lv10、待った、ヒント、投了、再戦、棋譜", a
   page: p,
 }) => {
   await home(p);
-  await p.getByText("対戦を始める").tap();
+  await p.getByText("相手をえらぶ").tap();
   await p.getByText("通常将棋", { exact: true }).click();
   await p.getByTitle("神級").click();
   await p.getByText("対局開始").tap();
@@ -141,7 +141,7 @@ for (const [width, height] of [
     expect(
       await p.evaluate(() => document.body.scrollWidth),
     ).toBeLessThanOrEqual(width);
-    await p.getByText("対戦を始める").tap();
+    await p.getByText("相手をえらぶ").tap();
     await p.getByText("対局開始").tap();
     const ok = await p.locator(".piece").evaluateAll(
       (els) =>
@@ -199,7 +199,7 @@ test("一度遊んだ端末でオフラインNPC対局", async ({ page: p, conte
   await p.waitForFunction(() => !!navigator.serviceWorker.controller, null, {
     timeout: 10000,
   });
-  await p.getByText("対戦を始める").click();
+  await p.getByText("相手をえらぶ").click();
   await p.getByText("対局開始").click();
   await p.locator('[data-i="56"]').click();
   await p.locator('[data-i="47"]').click();
@@ -236,7 +236,7 @@ test("リンとユウの案内・8人の選択とユウの応手・6章の維持
     "/cast/hayate.webp",
   );
   await p.keyboard.press("Escape");
-  await p.getByText("対戦を始める").tap();
+  await p.getByText("相手をえらぶ").tap();
   const choices = p.locator(".faces button");
   await expect(choices).toHaveCount(8);
   await expect(p.locator(".faces .on")).toHaveText("リン");
@@ -276,14 +276,14 @@ test("リンとユウの案内・8人の選択とユウの応手・6章の維持
     "/cast/yu-wink.webp",
   );
   await p.reload();
-  await p.getByText("対戦を始める").tap();
+  await p.getByText("相手をえらぶ").tap();
   await expect(p.locator(".faces .on")).toHaveText("ユウ");
 });
 test("神術を選んで確認し、1手消費後も棋譜と使用済みを復元", async ({
   page: p,
 }) => {
   await home(p);
-  await p.getByText("対戦を始める").tap();
+  await p.getByText("相手をえらぶ").tap();
   await p.getByText("対局開始").tap();
   await p.getByText("神術", { exact: true }).tap();
   await expect(p.locator(".ritual")).toHaveCount(10);
@@ -340,7 +340,7 @@ test("対人の時の砂をサーバーで確定し、再送で二重加算し�
 
 test("入門設定を棋士変更後も保持し、歩を案内する", async ({page:p}) => {
   await home(p);
-  await p.getByText("対戦を始める").tap();
+  await p.getByText("相手をえらぶ").tap();
   await p.getByText("はじめての練習").tap();
   await p.locator(".faces").getByText("ハヤテ").tap();
   await p.locator(".faces").getByText("オウガ").tap();
@@ -368,4 +368,18 @@ test("小さなスマホで駒の図解と神力消費を試せる", async ({ pa
   await expect(p.locator(".power")).toContainText("神力 3");
   await p.getByText("神力のため方").tap();
   expect(await p.locator("dialog").evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+});
+
+test("表紙からリンと練習し、初手を指して再開", async ({ page: p }) => {
+  await home(p);
+  await p.getByText("リンと練習").tap();
+  await expect(p.locator(".seat").first()).toContainText("リン");
+  await expect(p.locator(".seat").first()).toContainText("NPC Lv.1");
+  await expect(p.locator(".seat").last()).toContainText("神力 5");
+  await p.locator(".firstTap[data-i='56']").tap();
+  await p.locator(".firstTap[data-i='47']").tap();
+  await expect(p.locator(".firstTap")).toHaveCount(0);
+  await p.reload();
+  await p.getByText("対局再開").tap();
+  await expect(p.locator('[data-i="47"]')).toContainText("歩");
 });

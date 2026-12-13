@@ -2,6 +2,7 @@ import { orders, locked, unavailable } from "../lib/orders";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeft,
+  Hand,
   ChevronLeft,
   ChevronRight,
   Flag,
@@ -105,6 +106,25 @@ export function Battle({
           ? g.h[me].find((p) => p.id === -selected - 1)
           : g.b[selected];
   const active = moves.filter((x) => x.id === q?.id && mine && playing);
+  const teach =
+    mine &&
+    playing &&
+    !m.online &&
+    !puzzle &&
+    m.story === undefined &&
+    n === 0 &&
+    c.level === 1 &&
+    c.hints &&
+    !hint;
+  const suggested = teach
+    ? moves.find((x) => x.from === 56 && x.to === 47 && x.ability === undefined)
+    : undefined;
+  const pointer =
+    selected === undefined
+      ? suggested?.from
+      : selected === suggested?.from
+        ? suggested?.to
+        : undefined;
   const skill = q?.a !== undefined ? skills[q.a] : null,
     clocks =
       review && c.time && n < m.moves.length
@@ -521,6 +541,7 @@ export function Battle({
                     data-i={i}
                     onClick={() => choose(i)}
                     className={[
+                      i === pointer ? "firstTap" : "",
                       i === selected ? "picked" : "",
                       last?.to === i || last?.from === i ? "last" : "",
                       special ? "special" : "",
@@ -550,6 +571,7 @@ export function Battle({
                       </i>
                     )}
                     {normal && <i className="dot" />}
+                    {i === pointer && <Hand className="tapHand" aria-hidden />}
                     {special && <i className="star">✦</i>}
                   </button>
                 );
@@ -629,6 +651,12 @@ export function Battle({
                         : hint.up
                           ? "　移動後に「成る」を選ぼう。"
                           : "　光るマスをタップ。")
+                  )
+                ) : pointer !== undefined ? (
+                  selected === undefined ? (
+                    "まずは光る「歩」をタップ！"
+                  ) : (
+                    "前の ● をタップして進もう！"
                   )
                 ) : skill ? (
                   <>

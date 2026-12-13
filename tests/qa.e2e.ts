@@ -9,7 +9,7 @@ const key = (p: Page, k: string) =>
     k,
   );
 const play = async (p: Page) => {
-  await p.getByText("対戦を始める").tap();
+  await p.getByText("相手をえらぶ").tap();
   await p.getByText("対局開始").tap();
   await expect(p.locator(".board")).toBeVisible();
 };

@@ -1,4 +1,4 @@
-const name = "shinkoma-v3";
+const name = "shinkoma-v4";
 self.addEventListener("install", (e) =>
   e.waitUntil(
     caches
@@ -7,8 +7,7 @@ self.addEventListener("install", (e) =>
         cache.addAll([
           "/",
           ...[
-            "duo",
-            "duo-mobile",
+            "spring",
             "hayate",
             "fuuka",
             "homura",
@@ -22,7 +21,7 @@ self.addEventListener("install", (e) =>
             "rin-smile",
             "yu-wink",
           ].map((asset) => "/cast/" + asset + ".webp"),
-          "/crest.svg",
+          "/paw.svg",
           "/corner.svg",
           "/bg.webp",
           ...Array.from({ length: 3 }, (_, i) => "/mode" + i + ".webp"),
@@ -36,6 +35,7 @@ self.addEventListener("activate", (e) =>
       self.clients.claim(),
       caches.delete("shinkoma-v1"),
       caches.delete("shinkoma-v2"),
+      caches.delete("shinkoma-v3"),
     ]),
   ),
 );

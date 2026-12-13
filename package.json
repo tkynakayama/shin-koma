@@ -17,6 +17,7 @@
     "cf:test": "node cloudflare/test.mjs"
   },
   "dependencies": {
+    "@fontsource/m-plus-rounded-1c": "^5.3.1",
     "@fontsource/shippori-mincho": "^5.3.1",
     "@fontsource/yuji-syuku": "^5.3.2",
     "@supabase/supabase-js": "^2.120.0",
@@ -35,12 +36,12 @@
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "esbuild": "^0.28.2",
+    "miniflare": "5.20261208.1",
     "prettier": "^3.10.2",
     "tailwindcss": "^4.3.5",
     "tsx": "^4.23.15",
     "typescript": "^5.9.3",
     "vitest": "^5.1.2",
-    "wrangler": "^4.173.1",
-    "miniflare": "5.20261208.1"
+    "wrangler": "^4.173.1"
   }
 }

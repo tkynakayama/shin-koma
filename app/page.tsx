@@ -11,12 +11,11 @@ import {
   LibraryBig,
   Trophy,
   ScrollText,
-  Globe,
   Flame,
   Swords,
   Map,
   Origami,
-  Megaphone,
+  Sparkles,
   ChevronLeft,
 } from "lucide-react";
 import {
@@ -63,9 +62,15 @@ const menu = [
   "ミッション",
 ];
 const titles = ["オンライン対戦（工事中）", "ストーリー", "逆転チャレンジ"];
-const info = ["現在ご利用いただけません", "神棋皇を目指す旅", "一手で形勢逆転"];
+const shortMenu = ["ホーム", "駒ずかん", "デッキ", "対局記録", "順位", "お題"];
+const heading: Record<string, string> = {
+  ...Object.fromEntries(menu.map((name, i) => [name, shortMenu[i]])),
+  NPC対戦: "対戦相手をえらぼう",
+  [titles[1]]: "わくわくストーリー",
+  [titles[2]]: "ひらめき！逆転チャレンジ",
+};
 const homeIcons = [House, LibraryBig, Layers3, ScrollText, Trophy, Origami];
-const sections = [Globe, Map, Flame];
+
 const initialProfile = {
   rev: 0,
   settings: null,
@@ -403,7 +408,7 @@ export default function Game() {
           <header className="mast">
             <div className="wrap">
               <button className="brand" onClick={() => open("")}>
-                <img alt="" src="/crest.svg" />
+                <img alt="" src="/paw.svg" />
                 <div>
                   神駒大戦<small>SHIN-KOMA</small>
                 </div>
@@ -443,69 +448,85 @@ export default function Game() {
             </div>
           </header>
           <main className="wrap lobby">
-            <section className="hero frame">
+            <section className="hero">
               <div className="copy">
-                <div className="kicker">
-                  <Swords />
-                  ひとりで遊ぶ
-                </div>
-                <h1>NPC対戦</h1>
-                <p>リンとユウや、六人の棋士に挑もう。</p>
-                <button className="start" onClick={() => route("NPC対戦")}>
-                  <span>対戦を始める</span>
+                <p className="kicker">わくわく将棋バトル</p>
+                <h1 aria-label="しんこま！">
+                  {Array.from("しんこま！").map((letter) => (
+                    <span key={letter}>{letter}</span>
+                  ))}
+                </h1>
+                <p>
+                  {record
+                    ? record.moves.length + "手目から再開"
+                    : "Lv.1 ・ ヒントあり ・ 神力＋3"}
+                </p>
+                <button
+                  className="start"
+                  disabled={!ready}
+                  onClick={() => {
+                    if (record) return resumeMatch(record);
+                    watch(false);
+                    change(
+                      createMatch(
+                        { ...config, level: 1, bonus: 3, fx: c.fx },
+                        starter,
+                      ),
+                    );
+                    play(prefs.volume);
+                  }}
+                >
+                  {record ? "対局再開" : "リンと練習"}
                   <ChevronRight />
                 </button>
+                <button className="choose" onClick={() => route("NPC対戦")}>
+                  <Swords size={18} />
+                  <span>相手をえらぶ</span>
+                </button>
               </div>
+            </section>
+            <div className="modes">
               <button
-                className="character"
+                className="mode learn"
                 aria-label="リンとユウの遊び方ガイド"
                 onClick={() => help(true)}
               >
-                <small>案内役</small>リンとユウ
+                <img src="/cast/yu-wink.webp" alt="" />
+                <div>
+                  <h2>あそびかた</h2>
+                  <span>
+                    {first ? "歩を動かしてみよう！" : "図でわかる駒の動き"}
+                  </span>
+                </div>
+                <BookOpen />
               </button>
-            </section>
-            <div className="modes">
-              {titles.map((title, i) => {
-                const Icon = sections[i];
-                return (
-                  <button
-                    className={"mode frame mode" + i}
-                    key={i}
-                    onClick={() => route(title)}
-                  >
-                    <Icon />
-                    <h2>{title}</h2>
-                    <span>{info[i]}</span>
-                    <ChevronRight className="arrow" />
-                  </button>
-                );
-              })}
-            </div>
-            {record ? (
               <button
-                className="news"
-                onClick={() => {
-                  watch(false);
-                  resumeMatch(record);
-                }}
+                className="mode storyLink"
+                onClick={() => route(titles[1])}
               >
-                <Swords />
-                <b>対局再開</b>
-                <span>{record.moves.length}手目　保存した対局に戻る</span>
-                <ChevronRight />
+                <img src="/cast/hayate.webp" alt="" />
+                <div>
+                  <h2>ストーリー</h2>
+                  <span>６人の棋士に挑もう</span>
+                </div>
+                <Map />
               </button>
-            ) : (
-              <button className="news" onClick={() => help(true)}>
-                <Megaphone />
-                <b>{first ? "遊び方" : "お知らせ"}</b>
-                <span>
-                  {first
-                    ? "リンと歩を動かそう！"
-                    : "神駒の力を試そう！ 逆転チャレンジ全35問を収録"}
-                </span>
-                <ChevronRight />
+              <button
+                className="mode puzzleLink"
+                onClick={() => route(titles[2])}
+              >
+                <img src="/cast/fox.webp" alt="" />
+                <div>
+                  <h2>逆転チャレンジ</h2>
+                  <span>神駒でひらめく全35問</span>
+                </div>
+                <Flame />
               </button>
-            )}
+            </div>
+            <button className="coming" onClick={() => route(titles[0])}>
+              <Sparkles size={15} />
+              {titles[0]}
+            </button>
           </main>
           <footer>
             <nav className="wrap">
@@ -518,7 +539,7 @@ export default function Game() {
                     onClick={() => route(i === 0 ? "" : name)}
                   >
                     <Icon />
-                    {name}
+                    {shortMenu[i]}
                   </button>
                 );
               })}
@@ -528,7 +549,7 @@ export default function Game() {
       )}
       {panel && (
         <Sheet
-          title={panel}
+          title={heading[panel] ?? panel}
           close={() => {
             open("");
             online.leave();
@@ -566,9 +587,7 @@ export default function Game() {
             (chapter === -1 ? (
               <>
                 <div className="land" />
-                <p>
-                  神の力を宿す駒を追い、六つの地を巡る旅へ。練習版では全章に挑戦できます。
-                </p>
+                <p>好きな章から遊べるよ！</p>
                 {chapters.map((x, i) => (
                   <Row
                     key={i}
@@ -714,18 +733,18 @@ export default function Game() {
           {panel === menu[4] && <Ranking />}
           {panel === menu[5] && (
             <>
-              <h3>修行の道</h3>
+              <h3>チャレンジしよう！</h3>
               <p>端末内の練習目標です。アイテムの付与はありません。</p>
               {[
                 [
-                  "棋士と一局",
+                  "１回遊ぼう",
                   "NPC対戦",
                   +!!records.find((x) => !x.online && x.puzzle === undefined),
                   1,
                 ],
                 ["逆転の一手", titles[2], cleared, challenges.length],
                 [
-                  "六つの地を制覇",
+                  "全６章をクリア",
                   titles[1],
                   Object.keys(progress).length - cleared,
                   6,
@@ -769,7 +788,7 @@ export default function Game() {
                 action={() => open("プロフィール")}
               />
               <p>ショップ ・ 準備中</p>
-              <small>神駒大戦　Ver. 0.4.0</small>
+              <small>しんこま！ 神駒大戦　Ver. 0.4.0</small>
             </>
           )}
           {panel === "プロフィール" && (
