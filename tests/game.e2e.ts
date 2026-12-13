@@ -341,7 +341,7 @@ test("対人の時の砂をサーバーで確定し、再送で二重加算し�
 test("入門設定を棋士変更後も保持し、歩を案内する", async ({page:p}) => {
   await home(p);
   await p.getByText("対戦を始める").tap();
-  await p.getByText("初めての練習に設定").tap();
+  await p.getByText("はじめての練習").tap();
   await p.locator(".faces").getByText("ハヤテ").tap();
   await p.locator(".faces").getByText("オウガ").tap();
   await expect(p.locator(".lvl .on")).toHaveText("1");
@@ -349,4 +349,23 @@ test("入門設定を棋士変更後も保持し、歩を案内する", async ({
   await expect(p.locator(".seat").first()).toContainText("NPC Lv.1");
   await expect(p.locator(".seat").last()).toContainText("神力 5");
   await expect(p.locator(".guide")).toContainText("歩");
+});
+
+test("小さなスマホで駒の図解と神力消費を試せる", async ({ page: p }) => {
+  await p.setViewportSize({ width: 320, height: 640 });
+  await home(p);
+  await p.getByLabel("リンとユウの遊び方ガイド").tap();
+  await p.getByText("ほかの駒はどう動く？").tap();
+  await p.locator(".kinds").getByText("桂").tap();
+  await expect(p.locator(".trygrid")).toBeHidden();
+  await expect(p.locator(".atlas span").filter({ hasText: "●" })).toHaveCount(2);
+  await p.locator(".popnext").tap();
+  await p.getByLabel("歩を選ぶ").tap();
+  await p.getByLabel("斜めの銀を取る").tap();
+  await expect(p.locator(".power")).toContainText("神力 0");
+  await expect(p.getByRole("status")).toContainText("銀を取った");
+  await p.getByLabel("もう一度").tap();
+  await expect(p.locator(".power")).toContainText("神力 3");
+  await p.getByText("神力のため方").tap();
+  expect(await p.locator("dialog").evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
 });

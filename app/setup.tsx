@@ -12,16 +12,16 @@ import {
 import { Pick, Toggle, Tabs } from "./ui";
 import { Swords, Sparkles } from "lucide-react";
 const advice = [
-  "まずは歩を前に出してみよう。相手は駒を取れる手もよく見落とします。",
-  "相手も駒を取りにきます。動かす前に、そこを守っている味方を探そう。",
-  "相手は次の一手を予想します。取ったあとに取り返されないか考えよう。",
-  "駒の取り合いまで読みます。飛車や角を歩と交換しないように注意。",
-  "数手先の攻めに備えて、玉のそばに金や銀を残そう。",
-  "連続した取り合いに強くなります。持ち駒からの反撃に注意。",
-  "攻めと守りを組み合わせます。相手の玉の逃げ道を減らそう。",
-  "長い取り合いを読みます。駒を渡した後の打ち込みにも注意。",
-  "読みを深めるために長く考えます。王手が続く局面に注意。",
-  "最長の思考時間で挑みます。詰みに至る手順を先に見つけよう。",
+  "歩を前に１マス！",
+  "味方の守りをチェック！",
+  "取り返しに注意！",
+  "飛車と角を大切に！",
+  "玉のそばに金や銀を！",
+  "持ち駒で反撃！",
+  "玉の逃げ道をふさごう！",
+  "駒の取り合いは慎重に！",
+  "連続王手に注意！",
+  "先に詰みを見つけよう！",
 ];
 export function Setup({
   c,
@@ -115,7 +115,16 @@ export function Setup({
       <div className="lesson">
         <p aria-live="polite">{advice[c.level - 1]}</p>
         <button
-          className="textlink"
+          className="easyplay"
+          aria-pressed={
+            c.level === 1 &&
+            c.first === 0 &&
+            c.hints &&
+            c.undo &&
+            !c.time &&
+            !c.handicap &&
+            c.bonus === (c.magic ? 3 : 0)
+          }
           onClick={() =>
             change({
               level: 1,
@@ -128,12 +137,13 @@ export function Setup({
             })
           }
         >
-          初めての練習に設定
+          <img src={portrait(rin.id, true)} alt="" />
+          <span>
+            <span>はじめての練習</span>
+            <small>ヒント・待ったOK{c.magic && "・神力+3"}</small>
+          </span>
+          <b>Lv.1</b>
         </button>
-        <small>
-          Lv.1・先手・時間無制限・ヒントと待ったあり
-          {c.magic && "・自分の神力＋3"}
-        </small>
       </div>
       <div className="grid grid-cols-2 gap-x-4">
         <Pick

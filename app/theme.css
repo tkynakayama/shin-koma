@@ -908,25 +908,12 @@ article header h2 {
   gap: 14px;
   text-align: left;
 }
-.mentor {
-  padding: 10px;
-  background: linear-gradient(to right, #223e41, #13223a);
-  border: 1px solid #98b99c69;
-  border-radius: 7px;
-}
 .mentor img,
 .encourage img {
   width: 64px;
   aspect-ratio: 1;
   border-radius: 50%;
   border: 1px solid var(--gold);
-}
-.mentor strong {
-  color: var(--gold);
-}
-.mentor p {
-  margin: 2px 0;
-  line-height: 1.55;
 }
 .encourage {
   font-size: 14px;
@@ -1003,22 +990,6 @@ details {
   background: url(/mode1.webp) center/cover;
   border: 1px solid #b69c67;
   border-radius: 4px;
-}
-.mini {
-  margin: auto;
-  width: 56px;
-  box-shadow: 0 0 0 2px #fbe8b5;
-}
-.mini button {
-  display: block;
-  font-size: 30px;
-  background: #e5b36c;
-  color: #271606;
-  text-align: center;
-  border: 1px solid #704022;
-}
-.mini button:first-child {
-  color: #265862;
 }
 .query {
   position: relative;
@@ -1614,20 +1585,6 @@ progress::-webkit-progress-value {
 .piece b {
   font-weight: 400;
 }
-.mini button {
-  width: 100%;
-  height: 56px;
-}
-.mini button:disabled {
-  opacity: 1;
-}
-.mini button[aria-pressed="true"] {
-  background: #6ac9d6;
-}
-.mini + .center {
-  margin-top: 12px;
-  color: var(--gold);
-}
 .warningBar,
 .deckAlert {
   background: #421c1a;
@@ -1783,16 +1740,7 @@ button:focus-visible {
   gap: 2px;
 }
 
-.lesson {
-  margin: 0 0 14px;
-  padding: 10px 14px;
-  border-left: 2px solid #ccab68;
-  background: #112437;
-  font-size: 14px;
-}
-.lesson p { margin: 0 0 4px; }
-.lesson small, .speech small { display:block; color:#bad1dc; }
-.lesson button { padding: 7px 0; }
+.speech small {display:block;color:#bad1dc;}
 .cutin {
   display: flex;
   align-items: center;
@@ -1818,4 +1766,361 @@ button:focus-visible {
 }
 @media (prefers-reduced-motion: reduce) {
   .cutin { animation:none; }
+}
+
+/* リンとユウの遊び方 */
+.lesson {
+  margin: 0 0 16px;
+  font-family: system-ui, sans-serif;
+}
+.lesson p {
+  margin: 2px 0 10px;
+  color: #cff7e9;
+  font-size: 14px;
+}
+.easyplay {
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  background: #fff7dd;
+  color: #243554;
+  text-align: left;
+  padding: 8px;
+  border: 2px solid #ffdb87;
+  box-shadow: 0 3px #c89047;
+  font-weight: 800;
+}
+.easyplay img {
+  width: 46px;
+  border-radius: 50%;
+  flex: none;
+}
+.easyplay > span {
+  flex: 1;
+}
+.easyplay small {
+  display: block;
+  color: #445364;
+  font-weight: 500;
+}
+.easyplay b {
+  background: #ffce64;
+  padding: 4px 8px;
+  border-radius: 20px;
+  font-size: 13px;
+}
+.easyplay[aria-pressed="true"] {
+  background: #cdf8eb;
+  border-color: #5ee2be;
+  box-shadow: 0 3px #2e9b87;
+}
+.easyplay[aria-pressed="true"] b {
+  background: #197566;
+  color: white;
+}
+.easyplay[aria-pressed="true"] b:before {
+  content: "✓ ";
+}
+dialog:has(.popguide) {
+  border: 3px solid #fff;
+  border-radius: 25px;
+  color: #233955;
+  color-scheme: light;
+  width: min(460px, 96vw);
+  font-family: system-ui, sans-serif;
+  font-weight: 700;
+}
+article:has(.popguide) {
+  background:
+    radial-gradient(#fff9 1.5px, transparent 2px) 0 0/17px 17px,
+    #c3f1e6;
+}
+article:has(.popguide) header {
+  background: #fffef8;
+  color: #243755;
+  padding: 6px 9px 6px 18px;
+  border: 0;
+}
+article:has(.popguide) h2 {
+  font:
+    900 19px system-ui,
+    sans-serif;
+}
+article:has(.popguide) .sheet {
+  padding: 12px clamp(10px, 4vw, 20px) 19px;
+}
+.popguide {
+  text-align: center;
+}
+.popguide :focus-visible {
+  outline: 3px solid #3059b7;
+  outline-offset: 1px;
+}
+.popguide .tabs {
+  margin: 0;
+  gap: 5px;
+}
+.popguide .tabs button,
+.kinds button {
+  background: white;
+  color: #30455a;
+  border: 0;
+  border-radius: 22px;
+  box-shadow: 0 3px #82cabb;
+  min-height: 42px;
+}
+.popguide .tabs button.on,
+.kinds [aria-pressed="true"] {
+  background: #234763;
+  color: #fff;
+  box-shadow: 0 3px #122f46;
+}
+.popguide .mentor {
+  background: none;
+  border: 0;
+  padding: 15px 0 8px;
+  gap: 10px;
+  font-size: clamp(14px, 4vw, 17px);
+}
+.popguide .mentor img {
+  border: 3px solid white;
+  box-shadow: 0 3px #84c9bb;
+  width: clamp(56px, 17vw, 76px);
+  transform: rotate(-6deg);
+}
+.popguide .mentor div {
+  position: relative;
+  background: white;
+  border-radius: 18px;
+  padding: 13px 6px;
+  flex: 1;
+  box-shadow: 0 3px #95d6c8;
+  text-align: center;
+}
+.popguide .mentor div:before {
+  content: "";
+  position: absolute;
+  left: -6px;
+  top: 40%;
+  width: 14px;
+  height: 14px;
+  transform: rotate(45deg);
+  background: white;
+}
+.trycard {
+  background: #fffef8;
+  padding: 12px;
+  border-radius: 20px;
+  box-shadow: 0 4px #99d7c9;
+}
+.trygrid,
+.atlas {
+  width: min(200px, 59vw);
+  aspect-ratio: 1;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  background: #c07a3b;
+  gap: 1px;
+  border: 4px solid #cf8945;
+  border-radius: 12px;
+  margin: 6px auto;
+  box-shadow: 0 4px #95502c;
+}
+.trygrid > *,
+.atlas span {
+  background: #ffe2a2;
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+.trygrid > :nth-child(even) {
+  background: #ffd58a;
+}
+.trygrid button:disabled {
+  opacity: 1;
+}
+.token {
+  display: grid;
+  place-items: center;
+  width: 78%;
+  height: 87%;
+  background: #904815;
+  clip-path: polygon(50% 0, 90% 15%, 100% 100%, 0 100%, 10% 15%);
+  color: #582c12;
+  font: 700 29px var(--serif);
+  isolation: isolate;
+  position: relative;
+  padding-top: 8%;
+}
+.token:before {
+  content: "";
+  position: absolute;
+  inset: 3px 3px 5px;
+  clip-path: inherit;
+  background: linear-gradient(#fff9ce, #ffbd55);
+  z-index: -1;
+}
+.token.rare {
+  background: #43256e;
+  color: #fff;
+}
+.rare:before {
+  background: linear-gradient(#ae72fa, #642dae);
+}
+.token.foe {
+  transform: rotate(180deg);
+  color: #963619;
+}
+.finger,
+.ahead,
+.diagonal,
+.trygrid i {
+  position: absolute;
+  z-index: 1;
+}
+.finger {
+  width: 54%;
+  height: 54%;
+  color: #223650;
+  fill: white;
+  right: -15%;
+  bottom: -6%;
+  transform: rotate(-30deg);
+}
+.trygrid .lit {
+  background: #88f2cd;
+}
+.trygrid i {
+  font: 900 26px system-ui;
+  color: #007964;
+}
+.trygrid .foe + i {
+  right: -4%;
+  top: -15%;
+  color: #7136ba;
+  text-shadow: 0 0 3px white;
+}
+.ahead,
+.diagonal {
+  height: 60%;
+  width: 60%;
+  top: -35%;
+  color: #075f64;
+  stroke-width: 4;
+  filter: drop-shadow(0 2px white);
+}
+.diagonal {
+  right: -29%;
+}
+.tryhint {
+  margin: 12px 0 4px;
+  font-size: 18px;
+  color: #087361;
+}
+.power,
+.practiceLink {
+  color: #763ac0;
+  font-size: 15px;
+  margin-bottom: 10px;
+}
+.popguide details {
+  border-top: 1px dashed #c2d9d4;
+}
+.popguide details:first-child {
+  border: none;
+  margin: 0;
+}
+.popguide summary {
+  color: #254562;
+  padding: 11px 0;
+}
+.popguide p {
+  color: #29475a;
+  text-align: left;
+  font-weight: 500;
+  font-size: 14px;
+  line-height: 1.65;
+}
+.popguide small {
+  color: #405565;
+}
+.kinds,
+.gains,
+.caps,
+.deckpic,
+.popnext,
+.practiceLink {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+.kinds {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin-bottom: 13px;
+}
+.kinds button,
+.caps span,
+.gains span {
+  background: #e2f7ed;
+  flex: 1;
+  border-radius: 12px;
+  padding: 6px 0;
+}
+.atlas {
+  grid-template-columns: repeat(5, 1fr);
+  grid-template-rows: repeat(5, 1fr);
+  color: #086959;
+  margin-bottom: 12px;
+}
+.atlas span:nth-child(13) {
+  background: #fff8d4;
+  color: #642815;
+}
+.gains {
+  font-size: 13px;
+}
+.gains b,
+.caps b {
+  display: block;
+  color: #16675b;
+}
+.deckpic {
+  margin: 12px 0 18px;
+}
+.deckpic b {
+  width: 17%;
+  aspect-ratio: 0.86;
+  height: auto;
+  font-size: clamp(21px, 6vw, 29px);
+  padding-top: 2%;
+}
+.practiceLink {
+  margin: 5px auto;
+}
+.popnext {
+  margin: 16px auto 0;
+  width: 100%;
+  background: #ffce56;
+  color: #472c11;
+  border-radius: 28px;
+  min-height: 49px;
+  font-size: 18px;
+  box-shadow: 0 4px #c67b2c;
+  border: 2px solid #fff4bd;
+}
+/* 駒の動き一覧を開いたら盤面は一つだけ表示する */
+.popguide:has(details[open] .atlas) :is(.mentor, .trygrid, .tryhint) {
+  display: none;
+}
+.trycard:has(details[open] .atlas) {
+  margin-top: 12px;
+}
+.trycard details[open]:has(.atlas) {
+  border: 0;
+  margin: 0;
 }

@@ -47,10 +47,11 @@ import {
   yu,
 } from "../lib/data";
 import { playable } from "../lib/local";
+import { Help } from "./guide";
 import { Setup } from "./setup";
 import { Collection } from "./collection";
 import { Battle } from "./battle";
-import { Row, Sheet, Tabs, Toggle, Pick } from "./ui";
+import { Row, Sheet, Toggle, Pick } from "./ui";
 import { auth, api, type Account } from "../lib/client";
 import { useRoom, Ranking, Login } from "./online";
 const menu = [
@@ -70,122 +71,6 @@ const initialProfile = {
   settings: null,
   pieces: starter.map((skill) => ({ skill, id: "" })),
 };
-function Help({ done, practice }: { done: () => void; practice?: () => void }) {
-  const [step, walk] = useState(0);
-  const [part, tab] = useState(0);
-  const guide = part % 2 === 0 ? rin : yu;
-  const greetings = [
-    "まずは私と歩を動かしてみよう！",
-    "神力がたまったら、星印を探してみよう。",
-    "私のお気に入りは「反逆の歩兵」だよ！",
-    "迷ったら、いつでもここに戻ってきてね。",
-  ];
-  return (
-    <>
-      <Tabs
-        value={part}
-        set={tab}
-        options={["基本", "神駒", "編成", "用語・ルール"]}
-      />
-      <div className="mentor">
-        <img src={portrait(guide.id, part >= 2)} alt="" />
-        <div>
-          <strong>{guide.name}</strong>
-          <p>{greetings[part]}</p>
-        </div>
-      </div>
-      {part === 0 ? (
-        <>
-          <h3>一手目を指そう</h3>
-          <p>
-            自分と相手が交互に1手ずつ指します。次に相手の玉を取れる状態が「王手」。相手に逃げる手も防ぐ手もなくなれば「詰み」で勝ちです。
-          </p>
-          <div className="mini">
-            <button
-              aria-label="一歩前へ"
-              disabled={step !== 1}
-              onClick={() => walk(2)}
-            >
-              {step === 2 ? "歩" : step === 1 ? "●" : ""}
-            </button>
-            <button
-              aria-label={step === 2 ? "もう一度" : "歩を選ぶ"}
-              aria-pressed={step === 1}
-              onClick={() => walk(step === 0 ? 1 : 0)}
-            >
-              {step === 2 ? "↺" : "歩"}
-            </button>
-          </div>
-          <div className="center" role="status">
-            {
-              ["下の歩をタップ", "上の丸印をタップ", "成功！ ↺ でやり直せます"][
-                step
-              ]
-            }
-          </div>
-          <p>
-            盤の手前があなたの陣地です。歩をタップし、前に出た丸印をタップすると一歩進みます。相手の駒の上に進むと、その駒を取れます。取った駒は「持ち駒」として後で空いたマスに置けます。
-          </p>
-          <p>
-            歩は前へ1マス、香は前へ直進、桂は前に2・横に1マス跳びます。銀は前と斜め、金は斜め後ろ以外の隣、玉は全方向の隣へ。角は斜め、飛は縦横に進みます。
-          </p>
-        </>
-      ) : part === 1 ? (
-        <>
-          <h3>神力を使って逆転しよう</h3>
-          <p>
-            たとえば「反逆の歩兵」は神力3で斜め前の敵を取れます。神力2で始めても、味方の歩を1枚取られると3になり、発動のチャンスです。
-          </p>
-          <p>
-            神力は2から始まり、最大10。駒を失うと、歩は1、香・桂は2、銀・金は3、角は4、飛は5回復します。同じ駒からの回復は一局に一度です。
-          </p>
-          <p>
-            光る駒を選び、✦
-            のマスで能力を発動。各駒1回、1手を使います。成ると能力は使えず、取られると通常駒になります。特殊能力で直接玉は狙えません。
-          </p>
-          {practice && (
-            <button className="secondary" onClick={practice}>
-              反逆の歩兵を試す
-            </button>
-          )}
-        </>
-      ) : part === 2 ? (
-        <>
-          <h3>最大5枚の神駒を選ぼう</h3>
-          <p>
-            コスト合計10以内、UR以上は1枚まで。選択順に同じ種類の初期位置に入り、歩は中央から配置します。初めてなら「初心者型」がおすすめです。
-          </p>
-          <p>
-            駒コレクションで能力を確認できます。未所持の駒はNPC練習で試せます。対局で失っても所持品は減りません。
-          </p>
-        </>
-      ) : (
-        <>
-          <h3>対局の決まり</h3>
-          <p>
-            持ち駒　取った駒です。自分の手番に空いたマスに打てます。同じ筋に自分の成っていない歩が2枚並ぶ二歩や、歩を打ってすぐ詰ませる打ち歩詰めは禁止です。反逆の歩兵の斜め取りでも二歩は禁じ手です。
-          </p>
-          <p>
-            成り　敵陣3段に入る、出る、または中で動くと選べます。歩・香・桂・銀は金の動きに、角・飛は全方向の隣にも進めます。
-          </p>
-          <p>
-            王手　次に玉を取られる状態。必ず解消します。防ぐ手がないと詰みです。
-          </p>
-          <p>
-            千日手は同一局面4回で引き分け。連続王手側は負け。500手以降の王手のない局面は持将棋。入玉宣言は敵陣の玉と他10枚以上、王手なしで、敵陣と持ち駒の合計31点以上で勝ち、24〜30点で引き分け。飛角5点、玉0点、他1点。時間は切れ負け。神駒は独自ルールです。
-          </p>
-        </>
-      )}
-      <button
-        className="primary"
-        onClick={() => (part < 3 ? tab(part + 1) : done())}
-      >
-        {part < 3 ? "次へ" : "わかった"}
-        <ChevronRight />
-      </button>
-    </>
-  );
-}
 export default function Game() {
   const [prefs, setPrefs] = useState(defaults),
     [ready, init] = useState(false),
@@ -615,7 +500,7 @@ export default function Game() {
                 <b>{first ? "遊び方" : "お知らせ"}</b>
                 <span>
                   {first
-                    ? "まずは駒をタップ。動けるマスに丸印がつきます。"
+                    ? "リンと歩を動かそう！"
                     : "神駒の力を試そう！ 逆転チャレンジ全35問を収録"}
                 </span>
                 <ChevronRight />
@@ -935,7 +820,7 @@ export default function Game() {
         </Sheet>
       )}
       {guide && (
-        <Sheet title="はじめての神駒大戦" close={done}>
+        <Sheet title="はじめての神駒" close={done}>
           <Help
             done={done}
             practice={
