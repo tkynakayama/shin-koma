@@ -1474,7 +1474,7 @@ progress::-webkit-progress-value {
   color: #fff8da;
   text-shadow: 0 0 15px #ffb125;
   border-block: 2px solid gold;
-  animation: flash 0.4s ease-out;
+
 }
 @keyframes flash {
   from {
@@ -1781,4 +1781,41 @@ button:focus-visible {
   flex-direction: column;
   font-size: 12px;
   gap: 2px;
+}
+
+.lesson {
+  margin: 0 0 14px;
+  padding: 10px 14px;
+  border-left: 2px solid #ccab68;
+  background: #112437;
+  font-size: 14px;
+}
+.lesson p { margin: 0 0 4px; }
+.lesson small, .speech small { display:block; color:#bad1dc; }
+.lesson button { padding: 7px 0; }
+.cutin {
+  display: flex;
+  align-items: center;
+  padding: 0;
+  top: 34%;
+  overflow: hidden;
+  background: linear-gradient(110deg,#346167,#101a30 55%,#302440);
+  z-index: 5;
+  animation: arrival .25s ease-out;
+}
+.cutin img {
+  width: 34%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  mask-image: linear-gradient(90deg,black 78%,transparent);
+}
+.cutin span { width: 66%; }
+.cutin small, .cutin strong { display: block; }
+.cutin small { color: #fff8da; text-shadow: none; font: 600 3.5cqw var(--serif); letter-spacing:0; }
+.cutin strong { font-size: 5.8cqw; letter-spacing:.03em; margin:1cqw 0; }
+@keyframes arrival {
+  from { opacity:0; transform:translateX(-6%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cutin { animation:none; }
 }

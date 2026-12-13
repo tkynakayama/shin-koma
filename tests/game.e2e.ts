@@ -289,6 +289,11 @@ test("神術を選んで確認し、1手消費後も棋譜と使用済みを復�
   await expect(p.locator(".ritual")).toHaveCount(10);
   await p.locator(".ritual").filter({ hasText: "神泉" }).tap();
   await p.getByText(/神術・神泉/).tap();
+  await expect(p.locator(".cutin img")).toHaveAttribute("src", "/cast/yu-wink.webp");
+  await expect(p.locator(".cutin")).toContainText("神泉");
+  await expect(p.locator(".cutin small").first()).toHaveCSS("color", "rgb(255, 248, 218)");
+  await p.locator(".cutin").tap();
+  await expect(p.locator(".cutin")).toHaveCount(0);
   await expect(p.locator(".seat").last()).toContainText("神力 5");
   await expect(p.locator(".turnbar")).toContainText("2 手");
   await p.reload();
@@ -331,4 +336,17 @@ test("対人の時の砂をサーバーで確定し、再送で二重加算し�
     await a.dispose();
     await b.dispose();
   }
+});
+
+test("入門設定を棋士変更後も保持し、歩を案内する", async ({page:p}) => {
+  await home(p);
+  await p.getByText("対戦を始める").tap();
+  await p.getByText("初めての練習に設定").tap();
+  await p.locator(".faces").getByText("ハヤテ").tap();
+  await p.locator(".faces").getByText("オウガ").tap();
+  await expect(p.locator(".lvl .on")).toHaveText("1");
+  await p.getByText("対局開始").tap();
+  await expect(p.locator(".seat").first()).toContainText("NPC Lv.1");
+  await expect(p.locator(".seat").last()).toContainText("神力 5");
+  await expect(p.locator(".guide")).toContainText("歩");
 });

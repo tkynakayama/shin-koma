@@ -84,7 +84,7 @@ test("第18問を図鑑から開始し、正解、再生、終局の手数表示
   await expect(p.getByLabel("再生手数")).toHaveValue("1");
   await expect(p.locator(".replayline")).toContainText("課題達成");
 });
-test("愛称検索・自動編成の取り消し・お試し編成の対人利用を止める", async ({
+test("愛称検索・自動編成の取り消し・オンラインの工事中表示", async ({
   page: p,
 }) => {
   await open(p);
@@ -102,14 +102,9 @@ test("愛称検索・自動編成の取り消し・お試し編成の対人利�
   await expect(p.locator(".sheet")).toContainText("編成 4 / 5");
   await p.getByLabel("おすすめ自動編成").selectOption("1");
   await p.keyboard.press("Escape");
-  await p.getByText("オンライン対戦", { exact: true }).tap();
-  await p
-    .getByRole("combobox", { name: "デッキ", exact: true })
-    .selectOption("1");
-  await expect(p.getByText("ルームを作成")).toBeDisabled();
-  await expect(p.getByRole("dialog").getByRole("alert")).toContainText(
-    "お試し",
-  );
+  await p.getByText("オンライン対戦（工事中）", { exact: true }).tap();
+  await expect(p.getByRole("dialog")).toContainText("現在ご利用いただけません");
+  await expect(p.getByText("ルームを作成")).toHaveCount(0);
 });
 test("時間切れで投了確認を閉じ、再開時にも残時間を復元", async ({
   page: p,

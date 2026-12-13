@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import { type Config, defaults } from "../lib/play";
 import {
   npcs,
@@ -10,6 +11,18 @@ import {
 } from "../lib/data";
 import { Pick, Toggle, Tabs } from "./ui";
 import { Swords, Sparkles } from "lucide-react";
+const advice = [
+  "まずは歩を前に出してみよう。相手は駒を取れる手もよく見落とします。",
+  "相手も駒を取りにきます。動かす前に、そこを守っている味方を探そう。",
+  "相手は次の一手を予想します。取ったあとに取り返されないか考えよう。",
+  "駒の取り合いまで読みます。飛車や角を歩と交換しないように注意。",
+  "数手先の攻めに備えて、玉のそばに金や銀を残そう。",
+  "連続した取り合いに強くなります。持ち駒からの反撃に注意。",
+  "攻めと守りを組み合わせます。相手の玉の逃げ道を減らそう。",
+  "長い取り合いを読みます。駒を渡した後の打ち込みにも注意。",
+  "読みを深めるために長く考えます。王手が続く局面に注意。",
+  "最長の思考時間で挑みます。詰みに至る手順を先に見つけよう。",
+];
 export function Setup({
   c,
   set,
@@ -19,7 +32,12 @@ export function Setup({
   set: (c: Config) => void;
   start: () => void;
 }) {
-  const change = (diff: Partial<Config>) => set({ ...c, ...diff });
+  const manual = useRef(c.level !== npcs[c.npc].level);
+  const change = (diff: Partial<Config>) => {
+    if (diff.level !== undefined && diff.npc === undefined)
+      manual.current = true;
+    set({ ...c, ...diff });
+  };
   return (
     <>
       <Tabs
@@ -31,14 +49,15 @@ export function Setup({
         <h3>対戦相手</h3>
         <button
           className="textlink"
-          onClick={() =>
+          onClick={() => {
+            manual.current = false;
             set({
               ...defaults,
               npc: c.npc,
               level: npcs[c.npc].level,
               magic: c.magic,
-            })
-          }
+            });
+          }}
         >
           <Sparkles size={16} />
           おすすめ設定
@@ -51,7 +70,14 @@ export function Setup({
               key={name}
               aria-pressed={c.npc === i}
               className={c.npc === i ? "on" : ""}
-              onClick={() => change({ npc: i, style: -1, enemy: -1, level })}
+              onClick={() =>
+                change({
+                  npc: i,
+                  style: -1,
+                  enemy: -1,
+                  level: manual.current ? c.level : level,
+                })
+              }
             >
               <img alt="" src={portrait(i)} />
               {name}
@@ -61,6 +87,10 @@ export function Setup({
       </div>
       <p className="speech">
         <em>{npcs[c.npc].name}</em>「{npcs[c.npc].greeting}」
+        <small>
+          {presets[c.style < 0 ? npcs[c.npc].style : c.style]}　おすすめ Lv.
+          {npcs[c.npc].level}
+        </small>
       </p>
       <div className="between">
         <h3>難易度</h3>
@@ -82,11 +112,29 @@ export function Setup({
           </button>
         ))}
       </div>
-      {c.level === 1 && (
+      <div className="lesson">
+        <p aria-live="polite">{advice[c.level - 1]}</p>
+        <button
+          className="textlink"
+          onClick={() =>
+            change({
+              level: 1,
+              first: 0,
+              hints: true,
+              undo: true,
+              time: 0,
+              handicap: 0,
+              bonus: c.magic ? 3 : 0,
+            })
+          }
+        >
+          初めての練習に設定
+        </button>
         <small>
-          入門では、王手への対応を除き、ときどき好手を見落とします。
+          Lv.1・先手・時間無制限・ヒントと待ったあり
+          {c.magic && "・自分の神力＋3"}
         </small>
-      )}
+      </div>
       <div className="grid grid-cols-2 gap-x-4">
         <Pick
           title="手番"

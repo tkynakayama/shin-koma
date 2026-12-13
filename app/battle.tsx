@@ -139,6 +139,10 @@ export function Battle({
     excited = !review && !!(result || (last?.ability !== undefined && mine)),
     face = portrait(c.npc, excited),
     warn = check(g);
+  const actor = mine ? npc : npc === rin ? yu : rin;
+  const special =
+    last?.ability === undefined ? undefined : skills[last.ability];
+  const effects = c.fx && !prefs.light && !review;
   async function protect(reason: string) {
     try {
       await safety(reason);
@@ -189,11 +193,11 @@ export function Battle({
     if (!last || review) return;
     const a = last.ability;
     play(prefs.volume, a !== undefined || last.order !== undefined);
-    if ((a !== undefined || last.order !== undefined) && c.fx && !prefs.light) {
+    if ((a !== undefined || last.order !== undefined) && effects) {
       animate(
         last.order !== undefined ? orders[last.order].name : skills[a!].name,
       );
-      const id = setTimeout(() => animate(""), 1150);
+      const id = setTimeout(() => animate(""), c.time ? 750 : 1350);
       return () => {
         clearTimeout(id);
         animate("");
@@ -241,7 +245,11 @@ export function Battle({
         }
         const delay = asking
           ? 0
-          : Math.min(550, c.time ? remaining(m)[g.turn] / 4 : 550);
+          : c.time
+            ? Math.min(550, remaining(m)[g.turn] / 4)
+            : effects && (special || last?.order !== undefined)
+              ? 1350
+              : 550;
         timer = setTimeout(
           () => {
             if (!active || m !== latest.current.m) return;
@@ -547,9 +555,32 @@ export function Battle({
                 );
               })}
             </div>
-            {fx && (
-              <button className="cutin" onClick={() => animate("")}>
-                ✦　{fx}　✦
+            {fx && effects && (
+              <button
+                className="cutin"
+                aria-label={fx + "の演出を閉じる"}
+                onClick={() => animate("")}
+                style={{ borderColor: special?.color ?? "#f7d28d" }}
+              >
+                <img src={portrait(actor.id, true)} alt={actor.name} />
+                <span>
+                  <small>
+                    {mine ? npc.name : "あなた"}の{special ? "神駒" : "神術"}
+                    発動
+                  </small>
+                  <strong style={{ color: special?.color ?? "#f7d28d" }}>
+                    {fx}
+                  </strong>
+                  <small>
+                    {actor.name}「
+                    {mine
+                      ? "ここで決める！"
+                      : actor === rin
+                        ? "いっけー！"
+                        : "今がチャンスだよ！"}
+                    」
+                  </small>
+                </span>
               </button>
             )}
           </div>
@@ -584,7 +615,21 @@ export function Battle({
             <div className="guide" aria-live="polite">
               {message ||
                 (hint ? (
-                  "おすすめ　" + notation(g, hint)
+                  hint.order !== undefined ? (
+                    "おすすめ　神術から「" +
+                    orders[hint.order].name +
+                    "」を選ぼう。"
+                  ) : (
+                    "おすすめ　" +
+                    notation(g, hint) +
+                    (g.b[hint.to]?.s === opp
+                      ? "　相手の" + label(g.b[hint.to]!) + "を取れます。"
+                      : hint.from < 0
+                        ? "　持ち駒を打ちます。"
+                        : hint.up
+                          ? "　移動後に「成る」を選ぼう。"
+                          : "　光るマスをタップ。")
+                  )
                 ) : skill ? (
                   <>
                     <em>
@@ -606,6 +651,10 @@ export function Battle({
                   ) : (
                     "丸印のマスへ移動します。"
                   )
+                ) : mine && warn ? (
+                  "玉を逃がす、攻めてきた駒を取る、間に駒を置く。王手を防ごう。"
+                ) : mine && c.level <= 2 && n < 2 ? (
+                  "まずは手前の「歩」をタップ。前の丸印に進もう。"
                 ) : mine ? (
                   "駒を選んで、移動先をタップ。" +
                   (g.magic ? " ✦ は神駒です。" : "")

@@ -111,6 +111,7 @@ export function think({ g, level, style, history, ms, nodes }: RequestAI) {
     table = new Map<string, number>();
   function order(g: State, m: Move) {
     const q = g.b[m.to];
+    if (m.order !== undefined) return -80;
     return (
       (q && m.ability !== 10
         ? value(q.k, q.p) * 10 - value(g.b[m.from]!.k)
@@ -119,12 +120,48 @@ export function think({ g, level, style, history, ms, nodes }: RequestAI) {
       (m.ability !== undefined ? (style === 3 ? 10 : 150) : 0)
     );
   }
+  // At the horizon, follow exchanges on the last capture square.
+  const exchangeDepth = [0, 0, 0, 1, 1, 2, 2, 3, 3, 4][l];
+  function evaluate(
+    pos: State,
+    target: number,
+    remaining: number,
+    alpha: number,
+    beta: number,
+    ply: number,
+  ): number {
+    const inCheck = check(pos);
+    if (inCheck && !legal(pos).length) return -100000 + ply;
+    let best = score(pos, style, level);
+    if (inCheck || !remaining || target < 0 || best >= beta) return best;
+    if (!pos.magic && !attacked(pos, target, other(pos.turn))) return best;
+    const replies = legal(pos, true).filter((m) => m.to === target);
+    for (const reply of replies) {
+      if (count >= cap || performance.now() >= deadline) {
+        stop = true;
+        break;
+      }
+      count++;
+      const v = -evaluate(
+        apply(pos, reply),
+        target,
+        remaining - 1,
+        -beta,
+        -Math.max(alpha, best),
+        ply + 1,
+      );
+      best = Math.max(best, v);
+      if (best >= beta || stop) break;
+    }
+    return best;
+  }
   function search(
     pos: State,
     d: number,
     a: number,
     b: number,
     ply: number,
+    target: number,
   ): number {
     if (count >= cap || ((count & 15) === 0 && performance.now() >= deadline)) {
       stop = true;
@@ -132,8 +169,7 @@ export function think({ g, level, style, history, ms, nodes }: RequestAI) {
     }
     count++;
     if (!d && !triples && path.length < 500) {
-      if (check(pos) && !legal(pos).length) return -100000 + ply;
-      return score(pos, style, level);
+      return evaluate(pos, target, exchangeDepth, a, b, ply);
     }
     const k = key(pos),
       n = seen.get(k) || 0;
@@ -147,8 +183,7 @@ export function think({ g, level, style, history, ms, nodes }: RequestAI) {
             : -99990;
     }
     if (!d) {
-      if (check(pos) && !legal(pos).length) return -100000 + ply;
-      return score(pos, style, level);
+      return evaluate(pos, target, exchangeDepth, a, b, ply);
     }
     const cacheKey = k + ";" + d;
     if (!n && !triples && table.has(cacheKey)) return table.get(cacheKey)!;
@@ -162,7 +197,14 @@ export function think({ g, level, style, history, ms, nodes }: RequestAI) {
     let best = -Infinity;
     const start = a;
     for (const m of list) {
-      const v = -search(apply(pos, m), d - 1, -b, -a, ply + 1);
+      const v = -search(
+        apply(pos, m),
+        d - 1,
+        -b,
+        -a,
+        ply + 1,
+        pos.b[m.to] && m.ability !== 10 ? m.to : -1,
+      );
       if (stop) break;
       best = Math.max(best, v);
       a = Math.max(a, v);
@@ -199,7 +241,7 @@ export function think({ g, level, style, history, ms, nodes }: RequestAI) {
               ? 75
               : 45
           : 0;
-      const noise = Math.random() * [240, 90, 44, 28, 18, 12, 9, 6, 4, 2][l];
+      const noise = Math.random() * [315, 120, 65, 40, 24, 14, 8, 5, 3, 1][l];
       const child = apply(g, m);
       // Conserving energy must not preclude a tactical exchange or teleport.
       const rescue = m.ability === 10 || m.ability === 17;
@@ -208,7 +250,15 @@ export function think({ g, level, style, history, ms, nodes }: RequestAI) {
         (check(child) || score(g, style, level) < -score(child, style, level))
           ? 68
           : extra) + noise;
-      const v = -search(child, d - 1, -Infinity, bonus - best, 1) + bonus;
+      const v =
+        -search(
+          child,
+          d - 1,
+          -Infinity,
+          bonus - best,
+          1,
+          g.b[m.to] && m.ability !== 10 ? m.to : -1,
+        ) + bonus;
       if (stop) break;
       if (v > best) {
         best = v;
@@ -226,11 +276,11 @@ export function think({ g, level, style, history, ms, nodes }: RequestAI) {
   }
   // Beginners sometimes overlook tactics. No handicap on forced replies or spotted mates.
   if (
-    level === 1 &&
+    level <= 2 &&
     done === 1 &&
     list.length > 1 &&
     !check(g) &&
-    Math.random() < 0.16
+    Math.random() < (level === 1 ? 0.42 : 0.09)
   ) {
     const child = apply(g, move);
     if (!check(child) || legal(child).length)
