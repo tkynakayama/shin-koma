@@ -1,4 +1,5 @@
 import { POST } from "../app/api/game/route";
+import { previewAccess } from "./access";
 import client from "../.cf-build/client.json";
 
 type Bindings = {
@@ -6,12 +7,21 @@ type Bindings = {
   NEXT_PUBLIC_SUPABASE_URL?: string;
   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY?: string;
   SUPABASE_SERVICE_ROLE_KEY?: string;
+  SHIN_KOMA_PREVIEW_PASSWORD?: string;
 };
 
 export default {
   async fetch(request: Request, env: Bindings): Promise<Response> {
     const path = new URL(request.url).pathname;
-    if (!path.startsWith("/api/")) return env.ASSETS.fetch(request);
+    const denied = await previewAccess(request, env.SHIN_KOMA_PREVIEW_PASSWORD);
+    if (denied) return denied;
+    if (path === "/sw.js") return new Response(null, { status: 404 });
+    if (!path.startsWith("/api/")) {
+      const asset = await env.ASSETS.fetch(request);
+      const headers = new Headers(asset.headers);
+      headers.set("Cache-Control", "private, no-store");
+      return new Response(asset.body, { status: asset.status, headers });
+    }
     if (path !== "/api/game") return new Response(null, { status: 404 });
     if (request.method !== "POST")
       return new Response(null, { status: 405, headers: { Allow: "POST" } });

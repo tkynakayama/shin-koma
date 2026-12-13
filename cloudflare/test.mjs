@@ -23,7 +23,8 @@ const result = await build({
   write: false,
 });
 let hits = 0;
-for (const configured of [false, true]) {
+const password = "test-only-password-32-characters-long";
+for (const configured of [false, true, null]) {
   const mf = new Miniflare(
     convertV4MiniflareOptions({
       workers: [
@@ -38,8 +39,11 @@ for (const configured of [false, true]) {
                 NEXT_PUBLIC_SUPABASE_URL: url,
                 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: key,
                 SUPABASE_SERVICE_ROLE_KEY: "mock-secret",
+                SHIN_KOMA_PREVIEW_PASSWORD: password,
               }
-            : {},
+            : configured === null
+              ? {}
+              : { SHIN_KOMA_PREVIEW_PASSWORD: password },
           outboundService(request) {
             assert.equal(new URL(request.url).pathname, "/rest/v1/sk_rooms");
             assert.equal(request.headers.get("apikey"), "mock-secret");
@@ -51,9 +55,38 @@ for (const configured of [false, true]) {
     }),
   );
   try {
-    const response = await mf.dispatchFetch("http://localhost/api/game", {
+    const base = "https://localhost";
+    const root = await mf.dispatchFetch(base);
+    assert.equal(root.status, configured === null ? 503 : 200);
+    assert.equal(
+      (await mf.dispatchFetch(base + "/_next/static/test.js")).status,
+      configured === null ? 503 : 401,
+    );
+    assert.equal(
+      (await mf.dispatchFetch(base + "/api/game", { method: "POST" })).status,
+      configured === null ? 503 : 401,
+    );
+    if (configured === null) continue;
+    async function login(value) {
+      const body = new URLSearchParams({ password: value }).toString();
+      return mf.dispatchFetch(base + "/_preview/login", {
+        method: "POST",
+        redirect: "manual",
+        body,
+        headers: {
+          origin: base,
+          "content-type": "application/x-www-form-urlencoded",
+          "content-length": String(body.length),
+        },
+      });
+    }
+    assert.equal((await login("wrong")).status, 401);
+    const loggedIn = await login(password);
+    assert.equal(loggedIn.status, 303);
+    const cookie = loggedIn.headers.get("Set-Cookie").split(";")[0];
+    const response = await mf.dispatchFetch(base + "/api/game", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", cookie },
       body: JSON.stringify({ action: "status" }),
     });
     const data = await response.json();
