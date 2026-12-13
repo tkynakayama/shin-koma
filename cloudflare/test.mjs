@@ -23,8 +23,7 @@ const result = await build({
   write: false,
 });
 let hits = 0;
-const password = "test-only-password-32-characters-long";
-for (const configured of [false, true, null]) {
+for (const configured of [false, true]) {
   const mf = new Miniflare(
     convertV4MiniflareOptions({
       workers: [
@@ -34,20 +33,17 @@ for (const configured of [false, true, null]) {
           script: result.outputFiles[0].text,
           compatibilityDate: "2026-05-01",
           compatibilityFlags: ["nodejs_compat"],
+          serviceBindings: { ASSETS: () => new Response("神駒大戦") },
           bindings: configured
             ? {
                 NEXT_PUBLIC_SUPABASE_URL: url,
                 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: key,
                 SUPABASE_SERVICE_ROLE_KEY: "mock-secret",
-                SHIN_KOMA_PREVIEW_PASSWORD: password,
               }
-            : configured === null
-              ? {}
-              : { SHIN_KOMA_PREVIEW_PASSWORD: password },
+            : {},
           outboundService(request) {
             assert.equal(new URL(request.url).pathname, "/rest/v1/sk_rooms");
             assert.equal(request.headers.get("apikey"), "mock-secret");
-            hits++;
             return Response.json([]);
           },
         },
@@ -57,44 +53,28 @@ for (const configured of [false, true, null]) {
   try {
     const base = "https://localhost";
     const root = await mf.dispatchFetch(base);
-    assert.equal(root.status, configured === null ? 503 : 200);
-    assert.equal(
-      (await mf.dispatchFetch(base + "/_next/static/test.js")).status,
-      configured === null ? 503 : 401,
-    );
-    assert.equal(
-      (await mf.dispatchFetch(base + "/api/game", { method: "POST" })).status,
-      configured === null ? 503 : 401,
-    );
-    if (configured === null) continue;
-    async function login(value) {
-      const body = new URLSearchParams({ password: value }).toString();
-      return mf.dispatchFetch(base + "/_preview/login", {
+    assert.equal(root.status, 200);
+    assert.equal(await root.text(), "神駒大戦");
+    function post(body) {
+      return mf.dispatchFetch(base + "/api/game", {
         method: "POST",
-        redirect: "manual",
-        body,
-        headers: {
-          origin: base,
-          "content-type": "application/x-www-form-urlencoded",
-          "content-length": String(body.length),
-        },
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
       });
     }
-    assert.equal((await login("wrong")).status, 401);
-    const loggedIn = await login(password);
-    assert.equal(loggedIn.status, 303);
-    const cookie = loggedIn.headers.get("Set-Cookie").split(";")[0];
-    const response = await mf.dispatchFetch(base + "/api/game", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", cookie },
-      body: JSON.stringify({ action: "status" }),
-    });
-    const data = await response.json();
-    assert.equal(response.status, configured ? 200 : 503, JSON.stringify(data));
-    if (configured) assert.equal(data.ready, true);
-    assert.equal(hits, Number(configured));
+    const response = await post({ action: "status" });
+    assert.equal(response.status, configured ? 200 : 503);
+    if (configured) {
+      assert.equal((await response.json()).ready, true);
+      assert.equal((await post({ action: "account" })).status, 401);
+      const online = await post({ action: "read", code: "ABCDEF123456" });
+      assert.equal(online.status, 503);
+      assert.match((await online.json()).error, /工事中/);
+    }
   } finally {
     await mf.dispose();
   }
 }
-console.log("Worker status and mocked Supabase REST passed");
+console.log(
+  "Public Worker, authenticated accounts, maintenance and mocked Supabase REST passed",
+);

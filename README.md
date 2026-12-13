@@ -1,5 +1,5 @@
 # 神駒大戦 SHIN-KOMA
-スマホ・PC向け日本語将棋RPG。Ver.0.4.0 は本人用のプレイテスト版です。[全45能力の早見表](docs/abilities.md)、[旧版の品質レビューと117件の課題](docs/qa/AUDIT.md)、[編集用課題表](docs/qa/issues.xlsx) を用意しました。旧版の評価と運用手順は [開発報告](docs/REPORT.md)、各段階の完了条件は [工程表](docs/PLAN.md) にあります。
+スマホ・PC向け日本語将棋RPG。正式公開版ではNPC対戦、ストーリー、逆転チャレンジを遊べます。オンライン対戦は工事中です。[ゲームを開く](https://shin-koma.tkynakayama0915.workers.dev/)。[全45能力の早見表](docs/abilities.md)、[旧版の品質レビューと117件の課題](docs/qa/AUDIT.md)、[編集用課題表](docs/qa/issues.xlsx) を用意しました。旧版の評価と運用手順は [開発報告](docs/REPORT.md)、各段階の完了条件は [工程表](docs/PLAN.md) にあります。
 
 [Cloudflare Workersへの移植、GitHub非公開登録、Supabaseの初期設定](docs/cloudflare.md)
 
